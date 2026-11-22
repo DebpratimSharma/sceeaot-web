@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { CinematicCarousel } from "@/components/home/CinematicCarousel";
 import { EventsSection } from "@/components/home/EventsSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { HeroSection } from "@/components/home/HeroSection";
@@ -17,6 +18,7 @@ export default function HomePage() {
       </HeroSection>
       <TeamSection />
       <EventsSection />
+      <CinematicCarousel />
       <FaqSection
         openFaq={openFaq}
         onToggle={(index) => setOpenFaq(openFaq === index ? null : index)}
