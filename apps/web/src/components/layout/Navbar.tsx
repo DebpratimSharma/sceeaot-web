@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useScroll, useTransform, useSpring, useMotionValueEvent } from "framer-motion";
-import { Images, Volume2, VolumeX } from "lucide-react";
+import { ArrowRight, Images, Volume2, VolumeX } from "lucide-react";
 import { homeAssets } from "@/components/home/content";
 
 export interface NavbarProps {
@@ -28,6 +28,7 @@ export function Navbar({
   const isMenuOpen = controlledMenuOpen !== undefined ? controlledMenuOpen : internalMenuOpen;
   const isMuted = controlledMuted !== undefined ? controlledMuted : internalMuted;
   const effectiveIsLight = isLightHeader && !isDarkOverride;
+  const useLightControls = effectiveIsLight || isMenuOpen;
 
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -137,15 +138,48 @@ export function Navbar({
     };
   }, [isMenuOpen]);
 
-  // Prevent background scrolling when sidebar menu is open
+  // Prevent background scrolling when sidebar menu is open without modifying body overflow
+  // (changing body overflow breaks position:sticky scroll sections and shifts scrollbar layout)
   useEffect(() => {
-    if (isMenuOpen) {
-      const originalOverflow = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
-      return () => {
-        document.body.style.overflow = originalOverflow;
-      };
-    }
+    if (!isMenuOpen) return;
+
+    const handleWheel = (e: WheelEvent) => {
+      if (menuRef.current && menuRef.current.contains(e.target as Node)) {
+        e.stopPropagation();
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const handleTouchMove = (e: TouchEvent) => {
+      if (menuRef.current && menuRef.current.contains(e.target as Node)) {
+        e.stopPropagation();
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+    };
+
+    const handleScrollKeys = (e: KeyboardEvent) => {
+      const scrollKeys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
+      if (!scrollKeys.includes(e.key)) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      e.preventDefault();
+    };
+
+    window.addEventListener("wheel", handleWheel, { passive: false, capture: true });
+    window.addEventListener("touchmove", handleTouchMove, { passive: false, capture: true });
+    window.addEventListener("keydown", handleScrollKeys, { capture: true });
+
+    return () => {
+      window.removeEventListener("wheel", handleWheel, { capture: true });
+      window.removeEventListener("touchmove", handleTouchMove, { capture: true });
+      window.removeEventListener("keydown", handleScrollKeys, { capture: true });
+    };
   }, [isMenuOpen]);
 
   // Smooth scroll handler for anchor links
@@ -185,194 +219,155 @@ export function Navbar({
           />
         </motion.a>
 
-        {/* Permanent Action Controls */}
-        <div className="flex items-center gap-2.5 pointer-events-auto">
+        {/* Permanent Action Controls (elevated above sidebar so they morph smoothly in place) */}
+        <div className="relative z-[80] flex items-center gap-2.5 pointer-events-auto">
           {/* Sound Toggle (Circular Icon Button) */}
           <button
             type="button"
             className={`size-9 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${
-              effectiveIsLight
-                ? "bg-[#1c1d20] text-white border-transparent hover:bg-black"
+              useLightControls
+                ? "bg-[#1c1d20]/10 text-[#1c1d20] border-transparent hover:bg-[#1c1d20]/20"
                 : "bg-[#1c1d20]/80 border-white/20 text-white/90 hover:bg-black hover:border-white/40"
             }`}
             onClick={handleToggleMute}
             aria-label={isMuted ? "Unmute sound" : "Mute sound"}
           >
             {isMuted ? (
-              <VolumeX className="size-4" strokeWidth={1.8} />
+              <VolumeX className="size-4" strokeWidth={1.4} />
             ) : (
-              <Volume2 className="size-4" strokeWidth={1.8} />
+              <Volume2 className="size-4" strokeWidth={1.4} />
             )}
           </button>
 
-          {/* WRITE TO US (Pill Button: white on dark hero, #1c1d20 on light background) */}
+          {/* WRITE TO US (Pill Button: white on dark hero, #1c1d20 on light background or open menu) */}
           <a
             href="mailto:sceeaot@gmail.com"
-            className={`rounded-full font-semibold text-[11px] tracking-[0.05em] px-4 md:px-5 py-2 uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm inline-flex items-center ${
-              effectiveIsLight
-                ? "bg-[#1c1d20] text-white hover:bg-black"
-                : "bg-white text-black hover:bg-white/90"
+            className={`rounded-full font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-center px-4 md:px-5 py-2 transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm inline-flex items-center justify-center ${
+              useLightControls
+                ? "bg-[#1c1d20] text-[#FFFFFF] hover:bg-black"
+                : "bg-white text-[#1C1D20] hover:bg-white/90"
             }`}
           >
             WRITE TO US
           </a>
 
-          {/* MENU = (Transparent Pill Button: white border & text on hero, #1c1d20 border & text on light background) */}
+          {/* MENU (Morphs smoothly between = and ×) */}
           <button
             type="button"
-            className={`rounded-full px-3.5 md:px-4 py-2 text-[11px] font-medium tracking-[0.05em] flex items-center gap-2 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${
-              effectiveIsLight
-                ? "text-[#1c1d20] border-[#1c1d20]/30 hover:bg-[#1c1d20]/5 hover:border-[#1c1d20]/60"
+            className={`rounded-full px-3.5 md:px-4 py-2 font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${
+              useLightControls
+                ? "text-[#1C1D20] border-[#1c1d20]/30 hover:bg-[#1c1d20]/5 hover:border-[#1c1d20]/60"
                 : "text-white border-white/20 hover:bg-black hover:border-white/40"
             }`}
             onClick={handleToggleMenu}
             aria-expanded={isMenuOpen}
+            aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
           >
             <span>MENU</span>
-            {isMenuOpen ? (
-              <span className="text-sm leading-none font-light">×</span>
-            ) : (
-              <span className="flex flex-col gap-[3px] w-3 justify-center">
-                <span
-                  className={`h-[1.5px] w-full block rounded-full transition-colors duration-300 ${
-                    effectiveIsLight ? "bg-[#1c1d20]" : "bg-white"
-                  }`}
-                />
-                <span
-                  className={`h-[1.5px] w-full block rounded-full transition-colors duration-300 ${
-                    effectiveIsLight ? "bg-[#1c1d20]" : "bg-white"
-                  }`}
-                />
-              </span>
-            )}
+            <span className="relative flex flex-col items-center justify-center w-3 h-3">
+              <motion.span
+                initial={false}
+                animate={
+                  isMenuOpen
+                    ? { rotate: 45, y: 0 }
+                    : { rotate: 0, y: -2.25 }
+                }
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className={`absolute h-[1px] w-full block rounded-full transition-colors duration-300 ${
+                  useLightControls ? "bg-[#1c1d20]" : "bg-white"
+                }`}
+              />
+              <motion.span
+                initial={false}
+                animate={
+                  isMenuOpen
+                    ? { rotate: -45, y: 0 }
+                    : { rotate: 0, y: 2.25 }
+                }
+                transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+                className={`absolute h-[1px] w-full block rounded-full transition-colors duration-300 ${
+                  useLightControls ? "bg-[#1c1d20]" : "bg-white"
+                }`}
+              />
+            </span>
           </button>
         </div>
 
       {/* Sidebar Navigation Drawer (Fullscreen on Mobile, Right Sidebar on Desktop) */}
       <AnimatePresence>
         {isMenuOpen && (
-          <>
-            {/* Backdrop for Desktop */}
-            <motion.div
-              key="menu-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
-              onClick={closeMenu}
-              className="fixed inset-0 z-[60] bg-black/45 backdrop-blur-[2px] pointer-events-auto"
-              aria-hidden="true"
-            />
-
-            {/* Sidebar Drawer */}
-            <motion.aside
-              key="menu-sidebar"
-              ref={menuRef}
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", damping: 32, stiffness: 320, mass: 0.8 }}
-              className="fixed top-0 right-0 bottom-0 z-[70] h-dvh w-full md:w-[460px] lg:w-[490px] bg-white text-[#1c1d20] shadow-2xl flex flex-col justify-between p-7 md:p-10 pointer-events-auto overflow-y-auto overflow-x-hidden border-l border-[var(--line)]"
-              aria-label="Navigation Menu"
-            >
-              {/* Top Controls inside Sidebar */}
-              <div className="flex items-center justify-end gap-2.5 w-full shrink-0">
-                {/* Sound Toggle (Circular Icon Button) */}
-                <button
-                  type="button"
-                  className="size-9 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border bg-[#1c1d20] text-white border-transparent hover:bg-black"
-                  onClick={handleToggleMute}
-                  aria-label={isMuted ? "Unmute sound" : "Mute sound"}
-                >
-                  {isMuted ? (
-                    <VolumeX className="size-4" strokeWidth={1.8} />
-                  ) : (
-                    <Volume2 className="size-4" strokeWidth={1.8} />
-                  )}
-                </button>
-
-                {/* WRITE TO US Button */}
-                <a
-                  href="mailto:sceeaot@gmail.com"
-                  className="rounded-full font-semibold text-[11px] tracking-[0.05em] px-4 md:px-5 py-2 uppercase transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm inline-flex items-center bg-[#1c1d20] text-white hover:bg-black"
-                >
-                  WRITE TO US
-                </a>
-
-                {/* MENU × Button */}
-                <button
-                  type="button"
-                  className="rounded-full px-3.5 md:px-4 py-2 text-[11px] font-medium tracking-[0.05em] flex items-center gap-2 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border text-[#1c1d20] border-[#1c1d20]/30 hover:border-[#1c1d20] bg-transparent"
-                  onClick={closeMenu}
-                  aria-label="Close Menu"
-                >
-                  <span>MENU</span>
-                  <span className="text-sm leading-none font-light">×</span>
-                </button>
-              </div>
+          <motion.aside
+            key="menu-sidebar"
+            ref={menuRef}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-2.5 md:left-auto md:top-3 md:right-3 md:bottom-3 z-[70] h-[calc(100dvh-1.25rem)] md:h-[calc(100dvh-1.5rem)] w-[calc(100%-1.25rem)] md:w-[384px] lg:w-[408px] bg-white text-[#1c1d20] shadow-2xl flex flex-col justify-between p-6 md:p-10 pointer-events-auto overflow-y-auto overflow-x-hidden border border-[var(--line)] rounded-2xl"
+            aria-label="Navigation Menu"
+          >
+              {/* Spacer to preserve vertical balance under the elevated navbar controls */}
+              <div className="h-9 shrink-0" aria-hidden="true" />
 
               {/* Navigation Links */}
-              <nav className="my-auto py-8 sm:py-10 flex flex-col items-start gap-3 sm:gap-4">
-                <a
-                  href="#about"
-                  onClick={(e) => handleNavClick(e, "#about")}
-                  className="group text-[40px] sm:text-[46px] md:text-[52px] font-normal leading-[1.06] tracking-[-0.035em] text-[#1c1d20] hover:text-black transition-transform duration-200 hover:translate-x-1.5 inline-block"
-                >
-                  About Us
-                </a>
-
-                <a
-                  href="#events"
-                  onClick={(e) => handleNavClick(e, "#events")}
-                  className="group text-[40px] sm:text-[46px] md:text-[52px] font-normal leading-[1.06] tracking-[-0.035em] text-[#1c1d20] hover:text-black transition-transform duration-200 hover:translate-x-1.5 inline-block"
-                >
-                  Events
-                </a>
-
-                <a
-                  href="#team"
-                  onClick={(e) => handleNavClick(e, "#team")}
-                  className="group text-[40px] sm:text-[46px] md:text-[52px] font-normal leading-[1.06] tracking-[-0.035em] text-[#1c1d20] hover:text-black transition-transform duration-200 hover:translate-x-1.5 inline-block"
-                >
-                  The Team
-                </a>
+              <nav className="my-auto py-8 sm:py-10 flex flex-col items-start w-full">
+                <div className="flex flex-col w-full gap-2.5 sm:gap-3 group/links">
+                  {[
+                    { href: "#about", label: "About Us" },
+                    { href: "#events", label: "Events" },
+                    { href: "#team", label: "The Team" },
+                  ].map((item) => (
+                    <a
+                      key={item.href}
+                      href={item.href}
+                      onClick={(e) => handleNavClick(e, item.href)}
+                      className="group flex items-center justify-between w-full font-familjen font-normal text-[40px] leading-[48px] md:text-[56px] md:leading-[68px] tracking-[-0.6px] text-[#424347] transition-all duration-200 group-hover/links:opacity-40 hover:!opacity-100"
+                    >
+                      <span>{item.label}</span>
+                      <ArrowRight
+                        className="size-4 sm:size-5 text-[#1c1d20] opacity-0 -translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0 shrink-0"
+                        strokeWidth={1.6}
+                      />
+                    </a>
+                  ))}
+                </div>
 
                 {/* VIEW OUR GALLERY Pill Button */}
                 <a
                   href="https://drive.google.com/drive/folders/1RawkgELoOl6BvUNoYWbLbEe-VXSc-NbU"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 sm:mt-4 inline-flex items-center gap-2 rounded-full border border-[#1c1d20]/35 hover:border-[#1c1d20] px-4 py-2 text-[10px] sm:text-[11px] font-mono tracking-wider uppercase text-[#1c1d20] hover:bg-black/[0.04] active:scale-95 transition-all duration-200"
+                  className="mt-5 sm:mt-6 inline-flex items-center gap-2.5 rounded-full border border-[#1c1d20]/35 hover:border-[#1c1d20] px-5 py-2.5 font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-[#424347] hover:bg-black/[0.04] active:scale-95 transition-all duration-200"
                 >
-                  <Images className="size-3.5 sm:size-4 stroke-[1.6]" />
-                  <span className="font-medium">VIEW OUR GALLERY</span>
+                  <Images className="size-4 stroke-[1.6]" />
+                  <span>VIEW OUR GALLERY</span>
                 </a>
               </nav>
 
               {/* Bottom Info Section: Get In Touch & Social */}
-              <div className="shrink-0 flex flex-col gap-5 pt-5 border-t border-[var(--line)]/60">
+              <div className="shrink-0 flex flex-col gap-5 pt-5">
                 {/* GET IN TOUCH */}
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[10px] font-mono tracking-widest text-[#888888] uppercase">
+                <div className="flex flex-col gap-2">
+                  <span className="font-inter font-normal text-[12px] leading-[16px] tracking-normal text-[#9A9792]">
                     GET IN TOUCH
                   </span>
-                  <div className="flex flex-col gap-1 text-[13px] text-[#1c1d20]">
+                  <div className="flex flex-col gap-1.5 font-inter font-normal text-[18px] leading-[28px] tracking-normal text-[#424347]">
                     <div className="flex items-center gap-2">
-                      <span className="text-[#888888] font-mono text-[11px] w-4">E:</span>
+                      <span className="font-inter font-normal text-[12px] leading-[16px] tracking-normal text-[#9A9792] w-5">E:</span>
                       <a
                         href="mailto:sceeaot@gmail.com"
-                        className="hover:text-black hover:underline transition-colors"
+                        className="hover:text-black transition-colors"
                       >
                         sceeaot@gmail.com
                       </a>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[#888888] font-mono text-[11px] w-4">W:</span>
+                      <span className="font-inter font-normal text-[12px] leading-[16px] tracking-normal text-[#9A9792] w-5">W:</span>
                       <a
                         href="https://chat.whatsapp.com/DuI1NQ4y1hpGp33mL0lWp8?mode=ac_t"
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="hover:text-black hover:underline transition-colors"
+                        className="hover:text-black transition-colors"
                       >
                         Join our WhatsApp Group
                       </a>
@@ -381,16 +376,16 @@ export function Navbar({
                 </div>
 
                 {/* SOCIAL */}
-                <div className="flex flex-col gap-1.5">
-                  <span className="text-[10px] font-mono tracking-widest text-[#888888] uppercase">
+                <div className="flex flex-col gap-2">
+                  <span className="font-inter font-normal text-[12px] leading-[16px] tracking-normal text-[#9A9792]">
                     SOCIAL
                   </span>
-                  <div className="grid grid-cols-2 gap-x-6 gap-y-1.5 text-[13px] text-[#1c1d20]">
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-2 font-inter font-normal text-[18px] leading-[28px] tracking-normal text-[#424347]">
                     <a
                       href="https://www.linkedin.com/company/iei-students-chapter-of-ee-academy-of-technology"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-black hover:underline transition-colors"
+                      className="hover:text-black transition-colors"
                     >
                       LinkedIn
                     </a>
@@ -398,7 +393,7 @@ export function Navbar({
                       href="https://www.facebook.com/profile.php?id=61552070552351"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-black hover:underline transition-colors"
+                      className="hover:text-black transition-colors"
                     >
                       Facebook
                     </a>
@@ -406,7 +401,7 @@ export function Navbar({
                       href="https://x.com/sceeaot"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-black hover:underline transition-colors"
+                      className="hover:text-black transition-colors"
                     >
                       X (Twitter)
                     </a>
@@ -414,7 +409,7 @@ export function Navbar({
                       href="https://instagram.com/sceeaot"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="hover:text-black hover:underline transition-colors"
+                      className="hover:text-black transition-colors"
                     >
                       Instagram
                     </a>
@@ -422,7 +417,6 @@ export function Navbar({
                 </div>
               </div>
             </motion.aside>
-          </>
         )}
       </AnimatePresence>
       </div>

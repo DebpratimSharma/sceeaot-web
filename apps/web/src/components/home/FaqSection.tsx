@@ -24,12 +24,12 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
             transition={{ duration: 0.6 }}
             className="flex flex-col justify-center"
           >
-            <h2 className="m-0 text-[clamp(40px,5.2vw,72px)] font-normal leading-[0.94] tracking-[-0.045em] text-[var(--foreground)]">
+            <h2 className="m-0 font-familjen font-normal text-[40px] leading-[40px] md:text-[72px] md:leading-[72px] tracking-[-4px] text-[#424347]">
               Got Questions?
               <br />
               We&apos;ve Got Answers.
             </h2>
-            <p className="mt-5 sm:mt-6 max-w-[420px] text-[14px] sm:text-[15px] lg:text-[16px] leading-[1.45] text-[var(--ink-muted)]">
+            <p className="mt-5 sm:mt-6 max-w-[480px] font-inter font-normal text-[16px] leading-[22px] tracking-[-0.18px] text-[#666668]">
               Everything you need to know about our community, events, and experiences, all in one place.
             </p>
           </motion.div>
@@ -57,11 +57,7 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
                     className="group flex w-full items-center justify-between py-3.5 sm:py-4 text-left transition-colors cursor-pointer"
                   >
                     <span
-                      className={`text-[15px] sm:text-[16px] md:text-[17px] lg:text-[18px] transition-colors pr-4 ${
-                        isOpen
-                          ? "text-[var(--foreground)] font-medium"
-                          : "text-[var(--ink-muted)] group-hover:text-[var(--foreground)] font-normal"
-                      }`}
+                      className="font-inter font-medium text-[20px] leading-[24px] tracking-normal text-[#666668] transition-colors pr-4"
                     >
                       {question}
                     </span>
@@ -82,7 +78,7 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
                         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-4 sm:pb-5 text-[15px] sm:text-[16px] md:text-[17px] lg:text-[18px] leading-[1.38] text-[var(--foreground)]">
+                        <p className="pb-4 sm:pb-5 font-familjen font-normal text-[20px] leading-[24px] md:text-[28px] md:leading-[28px] tracking-[-1px] text-[#555558]">
                           {answer}
                         </p>
                       </motion.div>

@@ -1,12 +1,27 @@
 import type { Metadata } from "next";
-import { Familjen_Grotesk } from "next/font/google";
+import { Inter, Familjen_Grotesk, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
 import { Navbar } from "@/components/layout/Navbar";
 
+const inter = Inter({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
 const familjenGrotesk = Familjen_Grotesk({
   subsets: ["latin"],
-  variable: "--font-familjen-grotesk",
+  weight: "400",
+  variable: "--font-familjen",
+  display: "swap",
+});
+
+const martianMono = Martian_Mono({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-martian",
   display: "swap",
 });
 
@@ -21,8 +36,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={familjenGrotesk.variable}>
-      <body className={`${familjenGrotesk.className} bg-background font-body text-foreground`}>
+    <html
+      lang="en"
+      className={`${inter.variable} ${familjenGrotesk.variable} ${martianMono.variable}`}
+    >
+      <body className={`${familjenGrotesk.className} bg-background font-familjen text-[#424347]`}>
         <SmoothScroll>
           <Navbar />
           {children}

@@ -4,17 +4,17 @@
 
 :root {
   --background: #f0efed;
-  --foreground: #1c1d20;
+  --foreground: #424347;
   --ink-muted: #666668;
   --line: #d7d4d0;
-  --font-familjen-grotesk: "Familjen Grotesk", sans-serif;
-  --display: var(--font-familjen-grotesk), "Familjen Grotesk", sans-serif;
-  --body: var(--font-familjen-grotesk), "Familjen Grotesk", sans-serif;
+  --font-familjen-grotesk: var(--font-familjen), "Familjen Grotesk", sans-serif;
+  --display: var(--font-familjen), "Familjen Grotesk", sans-serif;
+  --body: var(--font-familjen), "Familjen Grotesk", sans-serif;
 }
 
 html,
 body {
-  font-family: var(--font-familjen-grotesk), "Familjen Grotesk", sans-serif;
+  font-family: var(--font-familjen), "Familjen Grotesk", sans-serif;
   max-width: 100%;
   overflow-x: clip;
 }

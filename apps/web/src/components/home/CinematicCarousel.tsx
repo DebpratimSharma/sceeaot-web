@@ -14,6 +14,7 @@ import {
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { CustomEase } from "gsap/CustomEase";
+import { type MotionValue } from "framer-motion";
 
 const useIsomorphicLayoutEffect =
   typeof window !== "undefined" ? useLayoutEffect : useEffect;
@@ -40,7 +41,7 @@ export const cylinderConfig = {
 
 export const particleConfig = {
   numParticles: 12,
-  particleRadius: 3.3,
+  particleRadius: cylinderConfig.radius,
   segments: 20,
   angleSpan: 0.3,
 };
@@ -252,6 +253,8 @@ export const DEFAULT_CAROUSEL_IMAGES = [
 export interface CinematicCarouselProps {
   images?: string[];
   scrollLength?: string;
+  /** ScrollTrigger start for the camera/rotation timeline */
+  scrollStart?: string;
   darkness?: number;
   backgroundColor?: string;
   rotationSpeed?: number;
@@ -264,6 +267,10 @@ export interface CinematicCarouselProps {
   subtitle?: string;
   badge?: string;
   className?: string;
+  /** When true, renders as an absolute-fill layer without its own scroll container or text overlay */
+  embedded?: boolean;
+  /** Optional Framer MotionValue (0..1) to drive the GSAP timeline directly */
+  externalProgress?: MotionValue<number>;
 
   // Individual image props for Framer backward compatibility
   image1?: string;
@@ -283,14 +290,17 @@ export interface CinematicCarouselProps {
 export function SushCinematicCarousel({
   images: userImages,
   scrollLength = "400vh",
+  scrollStart = "top top",
   darkness = 0.25,
-  backgroundColor = "#08080a",
-  rotationSpeed = 28.27,
+  backgroundColor = "#030101",
+  rotationSpeed = 19.79,
   ellipseRatio,
   title = "A Glimpse into Our Universe",
   subtitle = "Scroll through the moments, projects, and creative breakthroughs.",
   badge = "SCEE CINEMATIC REEL",
   className = "",
+  embedded = false,
+  externalProgress,
   image1,
   image2,
   image3,
@@ -331,6 +341,9 @@ export function SushCinematicCarousel({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const timelineRef = useRef<gsap.core.Timeline | null>(null);
+  const externalProgressRef = useRef<MotionValue<number> | undefined>(externalProgress);
+  externalProgressRef.current = externalProgress;
 
   useIsomorphicLayoutEffect(() => {
     if (!canvasRef.current || !containerRef.current) return;
@@ -353,7 +366,7 @@ export function SushCinematicCarousel({
     });
 
     const gl = renderer.gl;
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(3 / 255, 1 / 255, 1 / 255, 1);
     gl.disable(gl.CULL_FACE);
 
     // Responsive camera and cylinder sizing
@@ -485,17 +498,24 @@ export function SushCinematicCarousel({
 
       animationFrameId = requestAnimationFrame(animate);
 
+      // Sync GSAP timeline directly in the render loop to prevent rAF phase jitter
+      if (externalProgressRef.current && timelineRef.current) {
+        const targetProgress = Math.max(0, Math.min(1, externalProgressRef.current.get()));
+        timelineRef.current.progress(targetProgress);
+      }
+
       // Camera stays centered along X (x: 0), smoothly moving along Y and Z without side-lean
       camera.position.set(cameraAnim.x, cameraAnim.y, cameraAnim.z);
       camera.lookAt([0, 0, 0]);
 
-      // Calculate velocity from texture offset progression
+      // Smoothly track velocity from texture offset progression to prevent particle flicker on pause
       const currentOffsetRad = uvAnim.offset * 2 * Math.PI;
-      velocity.current = currentOffsetRad - lastOffset.current;
+      const rawVelocity = currentOffsetRad - lastOffset.current;
       lastOffset.current = currentOffsetRad;
+      velocity.current = velocity.current + (rawVelocity - velocity.current) * 0.2;
 
       const speed = Math.abs(velocity.current) * 100;
-      const isRotating = Math.abs(velocity.current) > 1e-4;
+      const isRotating = Math.abs(velocity.current) > 1e-5;
 
       particles.forEach((particle) => {
         const particleData = particle.userData;
@@ -619,23 +639,26 @@ export function SushCinematicCarousel({
 
         setIsLoading(false);
 
-        // GSAP ScrollTrigger timeline driving the camera choreography and UV rotation
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 1,
-            onUpdate: (self) => {
-              if (overlayRef.current) {
-                const progress = self.progress;
-                const opacity = Math.max(0, 1 - progress * 4);
-                overlayRef.current.style.opacity = `${opacity}`;
-              }
-            },
-          },
-        });
+        // GSAP timeline driving the camera choreography and UV rotation
+        const tl = externalProgress
+          ? gsap.timeline({ paused: true })
+          : gsap.timeline({
+              scrollTrigger: {
+                trigger: containerRef.current,
+                start: scrollStart,
+                end: "bottom bottom",
+                scrub: 1,
+                onUpdate: (self) => {
+                  if (overlayRef.current) {
+                    const progress = self.progress;
+                    const opacity = Math.max(0, 1 - progress * 4);
+                    overlayRef.current.style.opacity = `${opacity}`;
+                  }
+                },
+              },
+            });
 
+        timelineRef.current = tl;
         scrollTriggerInstance = tl.scrollTrigger || null;
 
         // Camera path: strictly centered along X (x: 0) so the cylinder NEVER tilts to either side
@@ -744,10 +767,37 @@ export function SushCinematicCarousel({
       if (scrollTriggerInstance) {
         scrollTriggerInstance.kill();
       }
+      timelineRef.current = null;
       geometry.remove();
       particles.forEach((p) => p.geometry.remove());
     };
-  }, [darkness, rotationSpeed, ellipseRatio, JSON.stringify(images)]);
+  }, [darkness, rotationSpeed, ellipseRatio, scrollStart, Boolean(externalProgress), JSON.stringify(images)]);
+
+  if (embedded) {
+    return (
+      <div
+        ref={containerRef}
+        className={`relative size-full overflow-hidden ${className}`}
+        style={{ backgroundColor }}
+      >
+        {isLoading && (
+          <div
+            className="absolute inset-0 z-50 flex flex-col items-center justify-center gap-3"
+            style={{ backgroundColor }}
+          >
+            <div className="h-9 w-9 animate-spin rounded-full border-2 border-white/20 border-t-white" />
+            <span className="text-[13px] tracking-widest uppercase font-mono text-white/50">
+              Loading 3D Experience...
+            </span>
+          </div>
+        )}
+        <canvas
+          ref={canvasRef}
+          className="w-full h-full block pointer-events-none select-none"
+        />
+      </div>
+    );
+  }
 
   return (
     <section
@@ -805,14 +855,6 @@ export function SushCinematicCarousel({
             )}
           </div>
 
-          {/* Bottom Scroll Prompt */}
-          <div className="flex items-center justify-between border-t border-white/10 pt-4 text-white/40 text-[12px] font-mono tracking-wider">
-            <span>DRIVEN BY SCROLL</span>
-            <span className="flex items-center gap-2">
-              <span>EXPLORE</span>
-              <span className="inline-block animate-bounce">↓</span>
-            </span>
-          </div>
         </div>
       </div>
     </section>

@@ -218,7 +218,7 @@ export function AnimatedButton({
   );
 
   const sharedClassName = cn(
-    "group relative inline-flex w-[220px] md:w-[260px] cursor-pointer select-none items-center pb-2.5 pt-1 text-[11px] md:text-[12px] font-medium tracking-[0.16em] uppercase transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1",
+    "group relative inline-flex w-[220px] md:w-[260px] cursor-pointer select-none items-center pb-2.5 pt-1 font-martian text-[14px] font-normal leading-[20px] tracking-[-0.16px] transition-colors duration-200 focus-visible:outline-none focus-visible:ring-1",
     defaultTextColor,
     className
   );

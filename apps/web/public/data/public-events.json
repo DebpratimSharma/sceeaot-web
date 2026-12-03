@@ -2,7 +2,7 @@
   "ongoingEvents": [
     {
       "id": "iotricitys3",
-      "imageSrc": "/images/iotricitys3.jpeg",
+      "imageSrc": "/images/events/iotricity-3.jpg",
       "title": "IoTRICITY S3",
       "status": "Open",
       "date": "27th September",
@@ -36,7 +36,7 @@
       "teamSize":"Solo",
       "description": "An AI-focused offline workshop organized by SCEE, Academy of Technology, dedicated to exploring the future of Artificial Intelligence, innovation, and emerging technologies.",
       "gallery": "",
-      "imageSrc": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rhztpj5Y3Dl6Uym4bapcM3Yt0wOosHeCi1Z5XB",
+      "imageSrc": "/images/events/devora.jpg",
       "registrationLink": "https://unstop.com/o/HhkN3w9?lb=wxAAm5Pv"
     },
     {
@@ -54,14 +54,14 @@
       "teamSize":"Solo & team",
       "description": "A completely virtual eSports event organized by IEI Students' Chapter EE. The event featured popular games like Valorant, BGMI, eFootabll and Free Fire. Participants could compete in solo or team categories, with exciting prizes awaiting the winners.",
       "gallery": "",
-      "imageSrc": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhKBQQQMrBGWo9EQCLMp63kYul72d5sezfFiTH",
+      "imageSrc": "/images/events/escaype.jpg",
       "registrationLink": "https://forms.gle/XK3H3s4NUWfBhsD69",
       "detailsLink": "https://escaype.sceeaot.in"
     },
     {
       "id": "iotricitys2",
-      "imageSrc": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhIKZ7WY8XBiE7hCZo24eUpHdkmLYfMlFRqOc8",
-      "title": "IOTricity Season 2",
+      "imageSrc": "/images/events/iotricity-2.jpg",
+      "title": "IOTricity S2",
       "status": "Open",
       "date": "30th August 2025 - 1st Sept 2025",
       "registrationStartDate": "2025-08-10T00:00:00Z",

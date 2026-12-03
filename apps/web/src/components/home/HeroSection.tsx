@@ -1,11 +1,17 @@
 "use client";
 
-import { useRef } from "react";
-import { motion, useScroll, useTransform, useSpring } from "framer-motion";
+import { createContext, useContext, useRef } from "react";
+import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
 import { Globe } from "lucide-react";
 import { homeAssets } from "./content";
 import { StatementSection } from "./StatementSection";
 import { AnimatedButton } from "./AnimatedButton";
+
+const HeroScrollContext = createContext<MotionValue<number> | null>(null);
+
+export function useHeroScrollProgress() {
+  return useContext(HeroScrollContext);
+}
 
 interface HeroSectionProps {
   children?: React.ReactNode;
@@ -29,7 +35,8 @@ export function HeroSection({
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 95,
     damping: 24,
-    restDelta: 0.001,
+    restDelta: 0.000001,
+    restSpeed: 0.000001,
   });
 
   // Slow zoom: zooms into the white door
@@ -63,11 +70,16 @@ export function HeroSection({
 
       <div className="sticky top-0 h-screen w-full overflow-hidden bg-[#1c1d20]">
         {/* Background Image with Zoom on White Door */}
-        <motion.div
-          className="absolute inset-0 size-full bg-cover bg-center will-change-transform"
+        <motion.img
+          src={homeAssets.hero}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          className="pointer-events-none absolute inset-0 size-full select-none object-cover object-center will-change-transform"
           style={{
-            backgroundImage: `url(${homeAssets.hero})`,
             scale: bgScale,
+            z: 0,
+            backfaceVisibility: "hidden",
             transformOrigin: "50% 50.8%",
           }}
         />
@@ -91,23 +103,28 @@ export function HeroSection({
             style={{ opacity: contentOpacity, y: contentY }}
           >
             {/* Left: Main Hero Headline */}
-            <div className="max-w-[460px] lg:max-w-[560px]">
-              <h1 className="m-0 text-[clamp(34px,5.2vw,68px)] font-normal leading-[1.02] tracking-[-0.04em] text-[#f0efed]">
-                We are more than a
-                <br />
-                Students’ Chapter
+            <div className="max-w-[780px]">
+              <h1 className="m-0 font-familjen font-normal text-[40px] leading-[46px] md:text-[72px] md:leading-[88px] tracking-[-4px] text-[#DDDDD9]">
+                <span className="block">We are more than a</span>
+                <span className="block md:-mt-[20px]">Students’ Chapter</span>
               </h1>
-              <p className="mt-4 max-w-[340px] text-[12px] md:text-[13px] leading-[1.5] text-[#b0afa9]">
+              <p className="mt-4 max-w-[421px] font-inter font-normal text-[16px] leading-[24px] tracking-[0px] text-[#9C9B96]">
                 We create a space where people connect, ideas flourish, and experiences become lasting memories.
               </p>
             </div>
 
             {/* Right: Quick Links */}
             <div className="flex flex-col gap-5 pt-2 md:pt-4">
-              <AnimatedButton href="#about">
+              <AnimatedButton
+                href="#about"
+                className="font-martian font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-[#DDDDD9]"
+              >
                 ABOUT US
               </AnimatedButton>
-              <AnimatedButton href="#events">
+              <AnimatedButton
+                href="#events"
+                className="font-martian font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-[#DDDDD9]"
+              >
                 VIEW EVENTS
               </AnimatedButton>
             </div>
@@ -120,7 +137,7 @@ export function HeroSection({
           >
             {/* Bottom Left: Socials */}
             <div>
-              <p className="m-0 text-[9px] font-semibold tracking-[0.14em] text-[#9c9b96] uppercase mb-2.5">
+              <p className="m-0 mb-2.5 font-inter font-normal text-[16px] leading-[22px] tracking-[-0.18px] text-white">
                 JOIN OUR COMMUNITY
               </p>
               <div className="flex items-center gap-2.5">
@@ -182,18 +199,18 @@ export function HeroSection({
               <div className="flex items-center gap-3.5 rounded-lg border border-white/15 bg-black/30 px-3.5 py-2.5 backdrop-blur-sm">
                 <div className="flex flex-col items-center">
                   <Globe className="size-4 text-white/90" strokeWidth={1.5} />
-                  <span className="mt-0.5 text-[8px] font-medium tracking-[0.14em] text-[#9c9b96] uppercase">
+                  <span className="mt-0.5 font-inter font-normal text-[12px] leading-[16px] tracking-[-0.12px] text-[#DDDDD9]">
                     EST. 2022
                   </span>
                 </div>
                 <div className="h-7 w-px bg-white/20" />
-                <p className="m-0 text-[9px] font-bold leading-tight tracking-[0.06em] text-white uppercase text-left">
+                <p className="m-0 font-inter font-normal text-[12px] leading-[16px] tracking-[-0.12px] text-[#DDDDD9] text-left">
                   4+ YEARS OF COMMUNITY
                   <br />
                   DRIVEN INNOVATION.
                 </p>
               </div>
-              <p className="m-0 mt-2 max-w-[260px] text-[11px] leading-[1.4] text-[#9c9b96] text-left sm:text-right">
+              <p className="m-0 mt-2 max-w-[261px] font-inter font-normal text-[14px] leading-[20px] tracking-[0px] text-[#DDDDD9] text-left">
                 Events, innovation, and experiences curated to inspire, connect, and empower students.
               </p>
             </div>
@@ -208,7 +225,9 @@ export function HeroSection({
             pointerEvents: statementPointerEvents,
           }}
         >
-          {children ?? <StatementSection />}
+          <HeroScrollContext.Provider value={smoothProgress}>
+            {children ?? <StatementSection />}
+          </HeroScrollContext.Provider>
         </motion.div>
       </div>
     </div>
