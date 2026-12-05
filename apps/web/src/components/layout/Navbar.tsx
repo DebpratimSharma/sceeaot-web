@@ -221,11 +221,10 @@ export function Navbar({
           {/* Sound Toggle (Circular Icon Button) */}
           <button
             type="button"
-            className={`size-9 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${
-              useLightControls
-                ? "bg-[#1c1d20]/10 text-[#1c1d20] border-transparent hover:bg-[#1c1d20]/20"
-                : "bg-[#1c1d20]/80 border-white/20 text-white/90 hover:bg-black hover:border-white/40"
-            }`}
+            className={`size-9 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${useLightControls
+              ? "bg-[#1c1d20]/10 text-[#1c1d20] border-transparent hover:bg-[#1c1d20]/20"
+              : "bg-[#1c1d20]/80 border-white/20 text-white/90 hover:bg-black hover:border-white/40"
+              }`}
             onClick={handleToggleMute}
             aria-label={isMuted ? "Unmute sound" : "Mute sound"}
           >
@@ -239,11 +238,10 @@ export function Navbar({
           {/* WRITE TO US (Pill Button: white on dark hero, #1c1d20 on light background or open menu) */}
           <a
             href="mailto:sceeaot@gmail.com"
-            className={`rounded-full font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-center px-4 md:px-5 py-2 transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm inline-flex items-center justify-center ${
-              useLightControls
-                ? "bg-[#1c1d20] text-[#FFFFFF] hover:bg-black"
-                : "bg-white text-[#1C1D20] hover:bg-white/90"
-            }`}
+            className={`rounded-full font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-center px-4 md:px-5 py-2 transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm inline-flex items-center justify-center ${useLightControls
+              ? "bg-[#1c1d20] text-[#FFFFFF] hover:bg-black"
+              : "bg-white text-[#1C1D20] hover:bg-white/90"
+              }`}
           >
             WRITE TO US
           </a>
@@ -251,11 +249,10 @@ export function Navbar({
           {/* MENU (Morphs smoothly between = and ×) */}
           <button
             type="button"
-            className={`rounded-full px-3.5 md:px-4 py-2 font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${
-              useLightControls
-                ? "text-[#1C1D20] border-[#1c1d20]/30 hover:bg-[#1c1d20]/5 hover:border-[#1c1d20]/60"
-                : "text-white border-white/20 hover:bg-black hover:border-white/40"
-            }`}
+            className={`rounded-full px-3.5 md:px-4 py-2 font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-center flex items-center justify-center gap-2 transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${useLightControls
+              ? "text-[#1C1D20] border-[#1c1d20]/30 hover:bg-[#1c1d20]/5 hover:border-[#1c1d20]/60"
+              : "text-white border-white/20 hover:bg-black hover:border-white/40"
+              }`}
             onClick={handleToggleMenu}
             aria-expanded={isMenuOpen}
             aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
@@ -270,9 +267,8 @@ export function Navbar({
                     : { rotate: 0, y: -2.25 }
                 }
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className={`absolute h-[1px] w-full block rounded-full transition-colors duration-300 ${
-                  useLightControls ? "bg-[#1c1d20]" : "bg-white"
-                }`}
+                className={`absolute h-[1px] w-full block rounded-full transition-colors duration-300 ${useLightControls ? "bg-[#1c1d20]" : "bg-white"
+                  }`}
               />
               <motion.span
                 initial={false}
@@ -282,27 +278,26 @@ export function Navbar({
                     : { rotate: 0, y: 2.25 }
                 }
                 transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                className={`absolute h-[1px] w-full block rounded-full transition-colors duration-300 ${
-                  useLightControls ? "bg-[#1c1d20]" : "bg-white"
-                }`}
+                className={`absolute h-[1px] w-full block rounded-full transition-colors duration-300 ${useLightControls ? "bg-[#1c1d20]" : "bg-white"
+                  }`}
               />
             </span>
           </button>
         </div>
 
-      {/* Sidebar Navigation Drawer (Fullscreen on Mobile, Right Sidebar on Desktop) */}
-      <AnimatePresence>
-        {isMenuOpen && (
-          <motion.aside
-            key="menu-sidebar"
-            ref={menuRef}
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-2.5 md:left-auto md:top-3 md:right-3 md:bottom-3 z-[70] h-[calc(100dvh-1.25rem)] md:h-[calc(100dvh-1.5rem)] w-[calc(100%-1.25rem)] md:w-[384px] lg:w-[408px] bg-white text-[#1c1d20] shadow-2xl flex flex-col justify-between p-6 md:p-10 pointer-events-auto overflow-y-auto overflow-x-hidden border border-[var(--line)] rounded-2xl"
-            aria-label="Navigation Menu"
-          >
+        {/* Sidebar Navigation Drawer (Fullscreen on Mobile, Right Sidebar on Desktop) */}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.aside
+              key="menu-sidebar"
+              ref={menuRef}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+              className="fixed inset-2.5 md:left-auto md:top-3 md:right-3 md:bottom-3 z-[70] h-[calc(100dvh-1.25rem)] md:h-[calc(100dvh-1.5rem)] w-[calc(100%-1.25rem)] md:w-[384px] lg:w-[408px] bg-white text-[#1c1d20] shadow-2xl flex flex-col justify-between p-6 md:p-10 pointer-events-auto overflow-y-auto overflow-x-hidden border border-[var(--line)] rounded-2xl"
+              aria-label="Navigation Menu"
+            >
               {/* Spacer to preserve vertical balance under the elevated navbar controls */}
               <div className="h-9 shrink-0" aria-hidden="true" />
 
@@ -414,8 +409,8 @@ export function Navbar({
                 </div>
               </div>
             </motion.aside>
-        )}
-      </AnimatePresence>
+          )}
+        </AnimatePresence>
       </div>
     </header>
   );

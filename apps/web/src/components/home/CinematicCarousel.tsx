@@ -366,6 +366,7 @@ export function SushCinematicCarousel({
     let sceneReady = false;
 
     // Initialize OGL Renderer (cap DPR at 1.5 to reduce fragment fill-rate overhead on HiDPI displays)
+    // preserveDrawingBuffer keeps the last rendered frame intact when the render-on-demand loop sleeps
     const renderer = new Renderer({
       canvas: canvasRef.current,
       width: window.innerWidth,
@@ -373,6 +374,7 @@ export function SushCinematicCarousel({
       dpr: Math.min(window.devicePixelRatio, 1.5),
       alpha: true,
       antialias: true,
+      preserveDrawingBuffer: true,
     });
 
     const gl = renderer.gl;
@@ -532,7 +534,7 @@ export function SushCinematicCarousel({
       let progressChanged = false;
       if (externalProgressRef.current && timelineRef.current) {
         const targetProgress = Math.max(0, Math.min(1, externalProgressRef.current.get()));
-        if (Math.abs(targetProgress - lastRenderedProgress) > 1e-5) {
+        if (Math.abs(targetProgress - lastRenderedProgress) > 1e-6) {
           lastRenderedProgress = targetProgress;
           timelineRef.current.progress(targetProgress);
           progressChanged = true;
@@ -556,7 +558,7 @@ export function SushCinematicCarousel({
       velocity.current = velocity.current + (rawVelocity - velocity.current) * 0.2;
 
       const speed = Math.abs(velocity.current) * 100;
-      const isRotating = Math.abs(velocity.current) > 1e-5;
+      const isRotating = Math.abs(velocity.current) > 1e-6;
       let anyParticleActive = false;
 
       particles.forEach((particle) => {

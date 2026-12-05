@@ -1,5 +1,5 @@
 export const homeAssets = {
-  hero: "/images/background.png",
+  hero: "/images/background.webp",
   logo: "/scee_logo.png",
   team: [
     "https://www.figma.com/api/mcp/asset/7f30f13a-beb4-43d3-9298-08ffd8c12a94.png",

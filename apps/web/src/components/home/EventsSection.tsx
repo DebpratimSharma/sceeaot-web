@@ -26,14 +26,7 @@ interface PublicEventsData {
   pastEvents: EventItem[];
 }
 
-const LOCAL_EVENT_BANNERS: Record<string, string> = {
-  iotricitys3: "/images/events/iotricity-3.jpg",
-  devora26: "/images/events/devora.jpg",
-  escaypes1: "/images/events/escaype.jpg",
-  iotricitys2: "/images/events/iotricity-2.jpg",
-};
-
-const FALLBACK_BANNER = "/images/events/iotricity-3.jpg";
+const FALLBACK_BANNER = "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhPMuxAlfbY9dtjrPTuZONcCWVk0BKfF5aXIoD";
 
 function getEventTimestamp(event: EventItem): number {
   const dateStr = event.eventStartDate || event.eventEndDate || event.registrationStartDate;
@@ -60,7 +53,7 @@ const FALLBACK_EVENTS: EventItem[] = [
     title: "IoTRICITY S3",
     status: "Open",
     eventStartDate: "2026-09-27T10:00:00Z",
-    imageSrc: LOCAL_EVENT_BANNERS.iotricitys3,
+    imageSrc: "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhPMuxAlfbY9dtjrPTuZONcCWVk0BKfF5aXIoD",
     description: "It is our IoT ideathon where students turn innovative ideas into real-world solutions.",
     registrationLink: "https://forms.gle/GNrYWHxSsFScuGir5",
     detailsLink: "https://iotricitys3.notion.site/IoTRICITY-Season-3-Hackers-Guide-3dfb2a0148308038b7bacbba80dd2fff",
@@ -70,7 +63,7 @@ const FALLBACK_EVENTS: EventItem[] = [
     title: "DEVORA’26",
     status: "Open",
     eventStartDate: "2026-05-16T00:00:00Z",
-    imageSrc: LOCAL_EVENT_BANNERS.devora26,
+    imageSrc: "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhfnXK7zj14bJIcPdXvHT6olKN3mD0ZL2A8tGC",
     description: "An AI-focused offline workshop organized by SCEE, Academy of Technology, dedicated to exploring the future of Artificial Intelligence.",
     registrationLink: "https://unstop.com/o/HhkN3w9?lb=wxAAm5Pv",
   },
@@ -79,7 +72,7 @@ const FALLBACK_EVENTS: EventItem[] = [
     title: "Escaype",
     status: "Closed",
     eventStartDate: "2026-04-12T00:00:00Z",
-    imageSrc: LOCAL_EVENT_BANNERS.escaypes1,
+    imageSrc: "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhScWmbhXIVw9RnD3rbBysMQk8HYEpA6XtviLd",
     description: "A completely virtual eSports event organized by IEI Students' Chapter EE featuring Valorant, BGMI, and Free Fire.",
     registrationLink: "https://forms.gle/XK3H3s4NUWfBhsD69",
     detailsLink: "https://escaype.sceeaot.in",
@@ -89,7 +82,7 @@ const FALLBACK_EVENTS: EventItem[] = [
     title: "IOTricity S2",
     status: "Open",
     eventStartDate: "2025-08-30T00:00:00Z",
-    imageSrc: LOCAL_EVENT_BANNERS.iotricitys2,
+    imageSrc: "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh21FrIwtvh6KipNB1PlcXbs3dEYI79S0CgMzH",
     description: "The season 2 of hybrid hackathon event, the first of its kind at AOT campus focusing on IoT.",
     registrationLink: "https://unstop.com/o/jlaz2pf",
     detailsLink: "https://iotricity.sceeaot.vercel.app",
@@ -97,7 +90,7 @@ const FALLBACK_EVENTS: EventItem[] = [
 ];
 
 function EventCard({ event }: { event: EventItem; index: number }) {
-  const resolvedImg = LOCAL_EVENT_BANNERS[event.id] || event.imageSrc || FALLBACK_BANNER;
+  const resolvedImg = event.imageSrc || FALLBACK_BANNER;
   const [imgSrc, setImgSrc] = useState(resolvedImg);
 
   useEffect(() => {
@@ -125,7 +118,7 @@ function EventCard({ event }: { event: EventItem; index: number }) {
         <img
           src={imgSrc}
           alt={event.title}
-          loading="lazy"
+          loading="eager"
           decoding="async"
           onError={() => {
             setImgSrc(FALLBACK_BANNER);
@@ -223,11 +216,12 @@ export function EventsSection() {
     offset: ["start start", "end end"],
   });
 
+  // Fast critically-damped spring smooths browser 1px scrollY quantization into sub-pixel motion without lag
   const smoothProgress = useSpring(scrollYProgress, {
-    stiffness: 90,
-    damping: 24,
-    restDelta: 0.001,
-    restSpeed: 0.001,
+    stiffness: 400,
+    damping: 40,
+    restDelta: 0.0005,
+    restSpeed: 0.0005,
   });
 
   // 1. Horizontal events track translation: scrolls events across the right column until all are revealed
@@ -240,12 +234,11 @@ export function EventsSection() {
   const nextScreenX = useTransform(smoothProgress, [0, 0.38, 0.48, 1], ["100%", "100%", "0%", "0%"]);
 
   // 4. Smooth GPU-composited morph from white READY FOR YOUR NEXT EXPERIENCE? screen into the 3D elliptical carousel
-  const darkBgOpacity = useTransform(smoothProgress, [0.49, 0.58], [0, 1]);
-  const carouselOpacity = useTransform(smoothProgress, [0.49, 0.58], [0, 1]);
+  const carouselOpacity = useTransform(smoothProgress, [0.49, 0.58, 1], [0, 1, 1]);
   const carouselProgress = useTransform(smoothProgress, [0.50, 1], [0, 1]);
-  const lightThemeOpacity = useTransform(smoothProgress, [0.49, 0.57], [0, 1]);
-  const darkThemeOpacity = useTransform(smoothProgress, [0.49, 0.57], [1, 0]);
-  const headingScale = useTransform(smoothProgress, [0.49, 0.58], [1, 0.48]);
+  const lightThemeOpacity = useTransform(smoothProgress, [0.49, 0.57, 1], [0, 1, 1]);
+  const darkThemeOpacity = useTransform(smoothProgress, [0.49, 0.57, 1], [1, 0, 0]);
+  const headingScale = useTransform(smoothProgress, [0.49, 0.58, 1], [1, 0.48, 0.48]);
 
   // Pointer events toggling to prevent interactions with off-screen panels
   const stagePointerEvents = useTransform(smoothProgress, (v) => (v < 0.47 ? "auto" : "none"));
@@ -330,14 +323,7 @@ export function EventsSection() {
           }}
           className="absolute inset-0 size-full flex items-center justify-center px-6 md:px-12 z-20 border-l border-[var(--line)] bg-white will-change-transform select-none overflow-hidden"
         >
-          {/* GPU-composited dark background crossfade */}
-          <motion.div
-            aria-hidden="true"
-            style={{ opacity: darkBgOpacity }}
-            className="pointer-events-none absolute inset-0 bg-[#030101] z-0"
-          />
-
-          {/* Embedded 3D Elliptical Carousel Layer (fades in smoothly during morph) */}
+          {/* Embedded 3D Elliptical Carousel Layer (fades in smoothly during morph, carrying #030101 background) */}
           <motion.div
             style={{ opacity: carouselOpacity }}
             className="absolute inset-0 size-full pointer-events-none z-0"
