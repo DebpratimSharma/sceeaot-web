@@ -125,6 +125,8 @@ function EventCard({ event }: { event: EventItem; index: number }) {
         <img
           src={imgSrc}
           alt={event.title}
+          loading="lazy"
+          decoding="async"
           onError={() => {
             setImgSrc(FALLBACK_BANNER);
           }}
@@ -224,8 +226,8 @@ export function EventsSection() {
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 90,
     damping: 24,
-    restDelta: 0.00001,
-    restSpeed: 0.00001,
+    restDelta: 0.001,
+    restSpeed: 0.001,
   });
 
   // 1. Horizontal events track translation: scrolls events across the right column until all are revealed
@@ -237,18 +239,13 @@ export function EventsSection() {
   // 3. Next Experience full screen horizontal translation: slides from 100% to 0% in the exact same motion
   const nextScreenX = useTransform(smoothProgress, [0, 0.38, 0.48, 1], ["100%", "100%", "0%", "0%"]);
 
-  // 4. Smooth morph from white READY FOR YOUR NEXT EXPERIENCE? screen into the 3D elliptical carousel
-  const panelBgColor = useTransform(smoothProgress, [0.49, 0.58], ["#ffffff", "#030101"]);
+  // 4. Smooth GPU-composited morph from white READY FOR YOUR NEXT EXPERIENCE? screen into the 3D elliptical carousel
+  const darkBgOpacity = useTransform(smoothProgress, [0.49, 0.58], [0, 1]);
   const carouselOpacity = useTransform(smoothProgress, [0.49, 0.58], [0, 1]);
   const carouselProgress = useTransform(smoothProgress, [0.50, 1], [0, 1]);
-  const headingColor = useTransform(smoothProgress, [0.49, 0.57], ["#1c1d20", "#ffffff"]);
+  const lightThemeOpacity = useTransform(smoothProgress, [0.49, 0.57], [0, 1]);
+  const darkThemeOpacity = useTransform(smoothProgress, [0.49, 0.57], [1, 0]);
   const headingScale = useTransform(smoothProgress, [0.49, 0.58], [1, 0.48]);
-  const buttonColor = useTransform(smoothProgress, [0.49, 0.57], ["#1c1d20", "#ffffff"]);
-  const buttonBorderColor = useTransform(
-    smoothProgress,
-    [0.49, 0.57],
-    ["rgba(28, 29, 32, 0.3)", "rgba(255, 255, 255, 0.45)"]
-  );
 
   // Pointer events toggling to prevent interactions with off-screen panels
   const stagePointerEvents = useTransform(smoothProgress, (v) => (v < 0.47 ? "auto" : "none"));
@@ -330,10 +327,16 @@ export function EventsSection() {
           style={{
             x: nextScreenX,
             pointerEvents: nextScreenPointerEvents,
-            backgroundColor: panelBgColor,
           }}
-          className="absolute inset-0 size-full flex items-center justify-center px-6 md:px-12 z-20 border-l border-[var(--line)] will-change-transform select-none overflow-hidden"
+          className="absolute inset-0 size-full flex items-center justify-center px-6 md:px-12 z-20 border-l border-[var(--line)] bg-white will-change-transform select-none overflow-hidden"
         >
+          {/* GPU-composited dark background crossfade */}
+          <motion.div
+            aria-hidden="true"
+            style={{ opacity: darkBgOpacity }}
+            className="pointer-events-none absolute inset-0 bg-[#030101] z-0"
+          />
+
           {/* Embedded 3D Elliptical Carousel Layer (fades in smoothly during morph) */}
           <motion.div
             style={{ opacity: carouselOpacity }}
@@ -343,28 +346,52 @@ export function EventsSection() {
           </motion.div>
 
           {/* Centered Large Typography: Morphs into the center of the elliptical carousel */}
-          <div className="relative z-10 flex flex-col items-center justify-center text-center px-4 max-w-5xl my-auto select-none pointer-events-none">
+          <motion.div
+            style={{ scale: headingScale }}
+            className="relative z-10 flex flex-col items-center justify-center text-center px-4 max-w-5xl my-auto select-none pointer-events-none will-change-transform"
+          >
             <motion.h2
-              style={{ color: headingColor, scale: headingScale }}
-              className="m-0 text-[clamp(44px,7.5vw,108px)] font-normal leading-[0.88] sm:leading-[0.90] tracking-[-0.04em] uppercase font-display will-change-transform"
+              style={{ opacity: darkThemeOpacity }}
+              className="m-0 text-[clamp(44px,7.5vw,108px)] font-normal leading-[0.88] sm:leading-[0.90] tracking-[-0.04em] uppercase font-display text-[#1c1d20]"
             >
               READY<br />
               FOR YOUR NEXT<br />
               EXPERIENCE?
             </motion.h2>
-          </div>
+            <motion.h2
+              aria-hidden="true"
+              style={{ opacity: lightThemeOpacity }}
+              className="m-0 absolute inset-0 px-4 text-[clamp(44px,7.5vw,108px)] font-normal leading-[0.88] sm:leading-[0.90] tracking-[-0.04em] uppercase font-display text-white"
+            >
+              READY<br />
+              FOR YOUR NEXT<br />
+              EXPERIENCE?
+            </motion.h2>
+          </motion.div>
 
           {/* Bottom Center Pill Button: VIEW SHOWREEL (no action) */}
           <div className="absolute bottom-8 sm:bottom-10 md:bottom-12 left-0 right-0 flex items-center justify-center z-20">
-            <motion.button
+            <button
               type="button"
-              style={{ color: buttonColor, borderColor: buttonBorderColor }}
-              className="group inline-flex items-center gap-2.5 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full border bg-transparent hover:bg-white/[0.06] transition-transform duration-300 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase cursor-pointer active:scale-95"
+              className="group relative inline-flex items-center justify-center rounded-full bg-transparent hover:bg-white/[0.06] transition-transform duration-300 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase cursor-pointer active:scale-95"
               aria-label="View Showreel"
             >
-              <Projector className="size-3.5 sm:size-4 stroke-[1.6] transition-transform duration-200 group-hover:scale-110" />
-              <span className="font-medium">VIEW SHOWREEL</span>
-            </motion.button>
+              <motion.span
+                style={{ opacity: darkThemeOpacity }}
+                className="inline-flex items-center gap-2.5 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full border border-[#1c1d20]/30 text-[#1c1d20]"
+              >
+                <Projector className="size-3.5 sm:size-4 stroke-[1.6] transition-transform duration-200 group-hover:scale-110" />
+                <span className="font-medium">VIEW SHOWREEL</span>
+              </motion.span>
+              <motion.span
+                aria-hidden="true"
+                style={{ opacity: lightThemeOpacity }}
+                className="absolute inset-0 inline-flex items-center justify-center gap-2.5 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full border border-white/45 text-white"
+              >
+                <Projector className="size-3.5 sm:size-4 stroke-[1.6] transition-transform duration-200 group-hover:scale-110" />
+                <span className="font-medium">VIEW SHOWREEL</span>
+              </motion.span>
+            </button>
           </div>
         </motion.div>
       </div>

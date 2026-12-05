@@ -33,7 +33,7 @@ function RevealWord({
   const opacity = useTransform(progress, [start, end], [0.22, 1]);
 
   return (
-    <motion.span style={{ opacity }} className="inline indent-0 will-change-[opacity]">
+    <motion.span style={{ opacity }} className="inline indent-0">
       {word}
     </motion.span>
   );

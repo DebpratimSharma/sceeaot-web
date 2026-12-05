@@ -35,12 +35,13 @@ export function HeroSection({
   const smoothProgress = useSpring(scrollYProgress, {
     stiffness: 95,
     damping: 24,
-    restDelta: 0.000001,
-    restSpeed: 0.000001,
+    restDelta: 0.001,
+    restSpeed: 0.001,
   });
 
   // Slow zoom: zooms into the white door
-  const bgScale = useTransform(smoothProgress, [0, 0.68], [1, 28]);
+  const bgScale = useTransform(smoothProgress, [0, 0.68], [1, 18]);
+  const bgOpacity = useTransform(smoothProgress, [0.64, 0.72], [1, 0]);
 
   // Fade & slide out hero UI content (0 to 0.20)
   const contentOpacity = useTransform(smoothProgress, [0, 0.2], [1, 0]);
@@ -75,9 +76,12 @@ export function HeroSection({
           alt=""
           aria-hidden="true"
           draggable={false}
+          decoding="async"
+          fetchPriority="high"
           className="pointer-events-none absolute inset-0 size-full select-none object-cover object-center will-change-transform"
           style={{
             scale: bgScale,
+            opacity: bgOpacity,
             z: 0,
             backfaceVisibility: "hidden",
             transformOrigin: "50% 50.8%",

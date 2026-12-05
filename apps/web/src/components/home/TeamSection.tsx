@@ -6,7 +6,6 @@ import {
   AnimatePresence,
   useScroll,
   useTransform,
-  useMotionTemplate,
   type MotionValue,
 } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -140,8 +139,7 @@ function TeamSlideshowCard({
   const rotateX = useTransform(scrollYProgress, [0, 1], [-45, 0]);
   const y = useTransform(scrollYProgress, [0, 1], [36, 0]);
   const opacity = useTransform(scrollYProgress, [0, 0.75], [0.45, 1]);
-  const maskBottomAlpha = useTransform(scrollYProgress, [0, 0.85], [0.1, 1]);
-  const maskImage = useMotionTemplate`linear-gradient(to bottom, rgba(0, 0, 0, 1) 20%, rgba(0, 0, 0, ${maskBottomAlpha}) 100%)`;
+  const veilOpacity = useTransform(scrollYProgress, [0, 0.85], [0.9, 0]);
 
   useEffect(() => {
     if (!isHovered || slides.length <= 1) return;
@@ -165,8 +163,6 @@ function TeamSlideshowCard({
         rotateX,
         y,
         opacity,
-        maskImage,
-        WebkitMaskImage: maskImage,
         transformOrigin: "top center",
       }}
       onMouseEnter={() => setIsHovered(true)}
@@ -179,6 +175,7 @@ function TeamSlideshowCard({
           key={currentSlide.image}
           src={currentSlide.image}
           alt={currentSlide.name}
+          decoding="async"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -186,6 +183,13 @@ function TeamSlideshowCard({
           className="absolute inset-0 size-full object-cover"
         />
       </AnimatePresence>
+
+      {/* GPU-composited bottom veil that fades out on scroll instead of animating maskImage */}
+      <motion.div
+        aria-hidden="true"
+        style={{ opacity: veilOpacity }}
+        className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--background)] via-[var(--background)]/40 to-transparent z-[15]"
+      />
 
       {/* Bottom gradient overlay matching reference */}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-black/75 via-black/25 to-transparent transition-colors duration-300 group-hover:from-black/85 group-hover:via-black/45 z-10" />
@@ -245,6 +249,7 @@ function TeamSlideshowCard({
 export function TeamSection() {
   const [teams, setTeams] = useState<YearTeam[]>(memoryTeamData || []);
   const [isReady, setIsReady] = useState(memoryPreloaded);
+  const sectionRef = useRef<HTMLElement>(null);
   const cardsRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -254,6 +259,7 @@ export function TeamSection() {
 
   useEffect(() => {
     let isMounted = true;
+    let observer: IntersectionObserver | null = null;
 
     async function loadTeamDataAndCache() {
       if (memoryTeamData && memoryPreloaded) {
@@ -271,29 +277,63 @@ export function TeamSection() {
         setTeams(data.teams);
         memoryTeamData = data.teams;
 
-        // Collect all image URLs across all years and departments
-        const allUrls: string[] = [];
+        // Collect first slide per year for fast reveal, and remaining URLs for deferred caching
+        const firstSlideUrls: string[] = [];
+        const remainingUrls: string[] = [];
         for (const t of data.teams) {
+          let foundFirst = false;
           if (t.departments) {
             for (const d of t.departments) {
               for (const m of d.members) {
-                if (m.imagePath) allUrls.push(m.imagePath);
+                if (m.imagePath) {
+                  if (!foundFirst) {
+                    firstSlideUrls.push(m.imagePath);
+                    foundFirst = true;
+                  } else {
+                    remainingUrls.push(m.imagePath);
+                  }
+                }
               }
             }
           }
         }
         if (data.previousConvenors) {
           for (const pc of data.previousConvenors) {
-            if (pc.imagePath) allUrls.push(pc.imagePath);
+            if (pc.imagePath) remainingUrls.push(pc.imagePath);
           }
         }
 
-        // Cache and preload images first before revealing slideshows
-        await cacheAndPreloadImages(allUrls);
+        // Preload only the first slide per year before revealing cards
+        await cacheAndPreloadImages(firstSlideUrls);
 
         if (isMounted) {
           memoryPreloaded = true;
           setIsReady(true);
+        }
+
+        // Defer caching remaining slideshow images until near viewport or browser idle
+        if (remainingUrls.length > 0 && isMounted) {
+          const startDeferredCache = () => {
+            if (isMounted) {
+              void cacheAndPreloadImages(remainingUrls);
+            }
+          };
+
+          if (sectionRef.current && "IntersectionObserver" in window) {
+            observer = new IntersectionObserver(
+              (entries) => {
+                if (entries[0]?.isIntersecting) {
+                  observer?.disconnect();
+                  observer = null;
+                  startDeferredCache();
+                }
+              },
+              { rootMargin: "600px" }
+            );
+            observer.observe(sectionRef.current);
+          } else {
+            startDeferredCache();
+          }
         }
       } catch (err) {
         console.error("Failed to load team data or cache images:", err);
@@ -307,11 +347,12 @@ export function TeamSection() {
 
     return () => {
       isMounted = false;
+      observer?.disconnect();
     };
   }, []);
 
   return (
-    <section className="pb-14 md:pb-20 overflow-hidden" id="team">
+    <section ref={sectionRef} className="pb-14 md:pb-20 overflow-hidden" id="team">
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}

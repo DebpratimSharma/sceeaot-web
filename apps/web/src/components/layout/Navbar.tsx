@@ -38,7 +38,8 @@ export function Navbar({
   const smoothScrollY = useSpring(scrollY, {
     stiffness: 95,
     damping: 24,
-    restDelta: 0.001,
+    restDelta: 0.5,
+    restSpeed: 0.5,
   });
 
   // Fades and slides out the logo as you scroll past hero start
@@ -47,8 +48,9 @@ export function Navbar({
   const logoPointerEvents = useTransform(smoothScrollY, (v) => (v < 180 ? "auto" : "none"));
 
   // Track when the hero image fades out into the light section
-  useMotionValueEvent(smoothScrollY, "change", (latest) => {
-    setIsLightHeader(latest > 140);
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    const nextIsLight = latest > 140;
+    setIsLightHeader((prev) => (prev === nextIsLight ? prev : nextIsLight));
   });
 
   // Listen for showreel video section activation to invert navbar colors to initial dark-hero style
@@ -74,12 +76,7 @@ export function Navbar({
   }, []);
 
   useEffect(() => {
-    const handleCheck = () => {
-      setIsLightHeader(window.scrollY > 140);
-    };
-    handleCheck();
-    window.addEventListener("scroll", handleCheck, { passive: true });
-    return () => window.removeEventListener("scroll", handleCheck);
+    setIsLightHeader(window.scrollY > 140);
   }, []);
 
   const handleToggleMenu = () => {

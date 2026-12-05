@@ -88,9 +88,19 @@ export const particleVertex = /* glsl */ `
   attribute vec3 position;
   uniform mat4 modelViewMatrix;
   uniform mat4 projectionMatrix;
+  uniform float uAngleOffset;
+  uniform float uEllipseRatio;
+  uniform float uScale;
   
   void main() {
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    float c = cos(uAngleOffset);
+    float s = sin(uAngleOffset);
+    vec3 pos = vec3(
+      (position.x * c - position.z * uEllipseRatio * s) * uScale,
+      position.y,
+      ((position.x / uEllipseRatio) * s + position.z * c) * uScale
+    );
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
   }
 `;
 
@@ -355,12 +365,12 @@ export function SushCinematicCarousel({
     let isInView = true;
     let sceneReady = false;
 
-    // Initialize OGL Renderer
+    // Initialize OGL Renderer (cap DPR at 1.5 to reduce fragment fill-rate overhead on HiDPI displays)
     const renderer = new Renderer({
       canvas: canvasRef.current,
       width: window.innerWidth,
       height: window.innerHeight,
-      dpr: Math.min(window.devicePixelRatio, 2),
+      dpr: Math.min(window.devicePixelRatio, 1.5),
       alpha: true,
       antialias: true,
     });
@@ -393,7 +403,7 @@ export function SushCinematicCarousel({
       };
     };
 
-    const dimensions = getResponsiveDimensions();
+    let dimensions = getResponsiveDimensions();
     const camera = new Camera(gl, {
       fov: dimensions.fov,
       aspect: window.innerWidth / window.innerHeight,
@@ -424,17 +434,16 @@ export function SushCinematicCarousel({
 
     const hardwareLimit = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
     const isMobileDevice = window.innerWidth < 768;
-    const safeLimit = isMobileDevice ? 2048 : Math.min(hardwareLimit, 8192);
+    // Use exact power-of-two dimensions so mipmapping works across WebGL1 & WebGL2 with 4x less VRAM
+    const atlasWidth = isMobileDevice ? 2048 : Math.min(hardwareLimit, 4096);
+    const atlasHeight = isMobileDevice ? 256 : 512;
 
     // Canvas texture accumulator
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: false, alpha: false });
     const numImages = images.length;
-    const totalWidthOriginal = imageConfig.width * numImages;
-    const heightOriginal = imageConfig.height;
-    const scale = Math.min(1, safeLimit / totalWidthOriginal);
-    canvas.width = Math.floor(totalWidthOriginal * scale);
-    canvas.height = Math.floor(heightOriginal * scale);
+    canvas.width = atlasWidth;
+    canvas.height = atlasHeight;
 
     let loadedImages = 0;
     const imageElements: HTMLImageElement[] = [];
@@ -457,52 +466,84 @@ export function SushCinematicCarousel({
     const heightCorrection = idealHeight / activeCylinderConfig.height;
 
     let lastWidth = window.innerWidth;
+    let resizeRafId: number | undefined;
+    let refreshTimerId: ReturnType<typeof setTimeout> | undefined;
+
     const handleResize = () => {
-      const currentWidth = window.innerWidth;
-      const currentHeight = window.innerHeight;
-      const newDimensions = getResponsiveDimensions();
-      if (newDimensions.isMobile && currentWidth === lastWidth) {
-        return;
-      }
-      lastWidth = currentWidth;
-      renderer.setSize(currentWidth, currentHeight);
-      camera.perspective({
-        fov: newDimensions.fov,
-        aspect: currentWidth / currentHeight,
+      if (resizeRafId !== undefined) return;
+      resizeRafId = requestAnimationFrame(() => {
+        resizeRafId = undefined;
+        if (!isActive) return;
+        const currentWidth = window.innerWidth;
+        const currentHeight = window.innerHeight;
+        const newDimensions = getResponsiveDimensions();
+        if (newDimensions.isMobile && currentWidth === lastWidth) {
+          return;
+        }
+        lastWidth = currentWidth;
+        dimensions = newDimensions;
+        renderer.setSize(currentWidth, currentHeight);
+        camera.perspective({
+          fov: newDimensions.fov,
+          aspect: currentWidth / currentHeight,
+        });
+
+        if (cylinderMesh) {
+          // Uniform horizontal scale maintains strictly upright geometry without shear
+          cylinderMesh.scale.set(
+            newDimensions.cylinderScale,
+            newDimensions.cylinderScale * (newDimensions.isMobile ? heightCorrection : 1),
+            newDimensions.cylinderScale
+          );
+        }
+
+        particles.forEach((p) => {
+          (p.program.uniforms.uScale as { value: number }).value = newDimensions.cylinderScale;
+        });
+
+        if (cameraAnim.z === 8 || cameraAnim.z === 7 || cameraAnim.z === 6) {
+          cameraAnim.z = newDimensions.cameraZ;
+        }
+
+        resumeIfNeeded();
+
+        if (refreshTimerId) clearTimeout(refreshTimerId);
+        refreshTimerId = setTimeout(() => {
+          if (isActive && !externalProgressRef.current) {
+            ScrollTrigger.refresh();
+          }
+        }, 150);
       });
-
-      if (cylinderMesh) {
-        // Uniform horizontal scale maintains strictly upright geometry without shear
-        cylinderMesh.scale.set(
-          newDimensions.cylinderScale,
-          newDimensions.cylinderScale * (newDimensions.isMobile ? heightCorrection : 1),
-          newDimensions.cylinderScale
-        );
-      }
-
-      if (cameraAnim.z === 8 || cameraAnim.z === 7 || cameraAnim.z === 6) {
-        cameraAnim.z = newDimensions.cameraZ;
-      }
-
-      ScrollTrigger.refresh();
     };
 
     window.addEventListener("resize", handleResize);
 
+    let lastRenderedProgress = -1;
+    let lastCameraY = cameraAnim.y;
+    let lastCameraZ = cameraAnim.z;
+
     const animate = () => {
-      if (!isActive) return;
-      if (!isInView) {
-        animationFrameId = undefined;
+      animationFrameId = undefined;
+      if (!isActive || !isInView) {
         return;
       }
 
-      animationFrameId = requestAnimationFrame(animate);
-
       // Sync GSAP timeline directly in the render loop to prevent rAF phase jitter
+      let progressChanged = false;
       if (externalProgressRef.current && timelineRef.current) {
         const targetProgress = Math.max(0, Math.min(1, externalProgressRef.current.get()));
-        timelineRef.current.progress(targetProgress);
+        if (Math.abs(targetProgress - lastRenderedProgress) > 1e-5) {
+          lastRenderedProgress = targetProgress;
+          timelineRef.current.progress(targetProgress);
+          progressChanged = true;
+        }
       }
+
+      const cameraMoved =
+        Math.abs(cameraAnim.y - lastCameraY) > 1e-4 ||
+        Math.abs(cameraAnim.z - lastCameraZ) > 1e-4;
+      lastCameraY = cameraAnim.y;
+      lastCameraZ = cameraAnim.z;
 
       // Camera stays centered along X (x: 0), smoothly moving along Y and Z without side-lean
       camera.position.set(cameraAnim.x, cameraAnim.y, cameraAnim.z);
@@ -516,6 +557,7 @@ export function SushCinematicCarousel({
 
       const speed = Math.abs(velocity.current) * 100;
       const isRotating = Math.abs(velocity.current) > 1e-5;
+      let anyParticleActive = false;
 
       particles.forEach((particle) => {
         const particleData = particle.userData;
@@ -526,25 +568,23 @@ export function SushCinematicCarousel({
         uOpacityUniform.value =
           uOpacityUniform.value + (targetOpacity - uOpacityUniform.value) * 0.15;
 
+        if (uOpacityUniform.value > 0.005) {
+          anyParticleActive = true;
+        }
+
         if (isRotating) {
           const rotationOffset = velocity.current * particleData.speed * 1.5;
-          const newBaseAngle = particleData.baseAngle + rotationOffset;
-          particleData.baseAngle = newBaseAngle;
-          const segments = particleConfig.segments;
-          const positions = particle.geometry.attributes.position.data as Float32Array;
-
-          for (let j = 0; j <= segments; j++) {
-            const t = j / segments;
-            const angle = newBaseAngle + particleData.angleSpan * t;
-            positions[j * 3] = Math.cos(angle) * particleData.radiusX * dimensions.cylinderScale;
-            positions[j * 3 + 1] = particleData.baseY;
-            positions[j * 3 + 2] = Math.sin(angle) * particleData.radiusZ * dimensions.cylinderScale;
-          }
-          particle.geometry.attributes.position.needsUpdate = true;
+          const uAngleUniform = particle.program.uniforms.uAngleOffset as { value: number };
+          uAngleUniform.value += rotationOffset;
         }
       });
 
       renderer.render({ scene, camera });
+
+      // Render-on-demand: only schedule another frame while motion or fade-out is active
+      if (progressChanged || cameraMoved || isRotating || anyParticleActive) {
+        animationFrameId = requestAnimationFrame(animate);
+      }
     };
 
     const resumeIfNeeded = () => {
@@ -609,9 +649,9 @@ export function SushCinematicCarousel({
         textureObj = new Texture(gl, {
           wrapS: gl.CLAMP_TO_EDGE,
           wrapT: gl.CLAMP_TO_EDGE,
-          minFilter: gl.LINEAR,
+          minFilter: gl.LINEAR_MIPMAP_LINEAR,
           magFilter: gl.LINEAR,
-          generateMipmaps: false,
+          generateMipmaps: true,
         });
         textureObj.image = canvas;
         textureObj.needsUpdate = true;
@@ -654,6 +694,7 @@ export function SushCinematicCarousel({
                     const opacity = Math.max(0, 1 - progress * 4);
                     overlayRef.current.style.opacity = `${opacity}`;
                   }
+                  resumeIfNeeded();
                 },
               },
             });
@@ -712,6 +753,9 @@ export function SushCinematicCarousel({
             uniforms: {
               uColor: { value: [1, 1, 1] },
               uOpacity: { value: 0 },
+              uAngleOffset: { value: 0 },
+              uEllipseRatio: { value: currentRatio },
+              uScale: { value: dimensions.cylinderScale },
             },
             transparent: true,
             depthTest: true,
@@ -752,8 +796,19 @@ export function SushCinematicCarousel({
       img.src = imageSrc;
     });
 
+    const unsubscribeExternalProgress = externalProgress?.on("change", () => {
+      resumeIfNeeded();
+    });
+
     return () => {
       isActive = false;
+      unsubscribeExternalProgress?.();
+      if (resizeRafId !== undefined) {
+        cancelAnimationFrame(resizeRafId);
+      }
+      if (refreshTimerId) {
+        clearTimeout(refreshTimerId);
+      }
       if (animationFrameId !== undefined) {
         cancelAnimationFrame(animationFrameId);
       }
