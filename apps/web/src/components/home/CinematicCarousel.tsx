@@ -500,7 +500,7 @@ export function SushCinematicCarousel({
           // Uniform horizontal scale maintains strictly upright geometry without shear
           cylinderMesh.scale.set(
             newDimensions.cylinderScale * radiusMultiplier,
-            newDimensions.cylinderScale,
+            newDimensions.cylinderScale * 1.15,
             newDimensions.cylinderScale * radiusMultiplier
           );
         }
@@ -717,7 +717,7 @@ export function SushCinematicCarousel({
         cylinderMesh.rotation.set(0, 0, 0);
         cylinderMesh.scale.set(
           dimensions.cylinderScale * radiusMultiplier,
-          dimensions.cylinderScale,
+          dimensions.cylinderScale * 1.15,
           dimensions.cylinderScale * radiusMultiplier
         );
 

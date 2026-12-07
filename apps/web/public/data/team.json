@@ -1,204 +1,361 @@
 {
+  "students": {
+    "debpratim-sharma": {
+      "name": "Debpratim Sharma",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhjK2jbXelnB2cSYNFZT34AMahi9XmQkvwRKHG",
+      "links": [
+        "https://www.facebook.com/share/18eYsdYadd/",
+        "https://www.instagram.com/me_ur_deb/",
+        "https://x.com/DebpratimSharm1/",
+        "https://www.linkedin.com/in/debpratim-sharma-916203267"
+      ]
+    },
+    "jayeeta-das": {
+      "name": "Jayeeta Das",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhAfzF5bWjGkhi1g3pRxlCEBz7e4M6XLbqQnyF",
+      "links": [
+        "https://www.facebook.com/share/1BBcYsWTeM/?mibextid=qi2Omg",
+        "https://www.instagram.com/jayeeta908",
+        "https://x.com/17Jayeeta?t=t5r_BBXj-0JYHxidTsrjVw&s=08",
+        "https://www.linkedin.com/in/jayeeta-das-8014ba2a4"
+      ]
+    },
+    "indranil-das": {
+      "name": "Indranil Das",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh1VDGtdj7QV5tB8ivhMZbY4dapLFmDuzfUgol",
+      "links": [
+        "https://www.instagram.com/neel.sg_",
+        "https://www.linkedin.com/in/indranil-das-586837284"
+      ]
+    },
+    "arijit-mondal": {
+      "name": "Arijit Mondal",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhYAOsKQMed1tZu29y8JWAUijHqOI7MLx0FEfm",
+      "links": [
+        "https://www.linkedin.com/in/arijitmandal06"
+      ]
+    },
+    "achinta-siddhanta": {
+      "name": "Achinta Siddhanta",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhFKyoUEeh7I4KeCh1sPMzrTxXgoWancAERND3",
+      "links": [
+        "https://www.instagram.com/sidd.a03/",
+        "https://x.com/sidd_a03",
+        "https://www.linkedin.com/in/achinta-siddhanta"
+      ]
+    },
+    "suplab-samui": {
+      "name": "Suplab Samui",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhFJ5oVBh7I4KeCh1sPMzrTxXgoWancAERND3y",
+      "links": []
+    },
+    "abhinandan-sadhukhan": {
+      "name": "Abhinandan Sadhukhan",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhYkcZBzMed1tZu29y8JWAUijHqOI7MLx0FEfm",
+      "links": [
+        "https://www.linkedin.com/in/abhinandan-sadhukhan-5b011a269"
+      ]
+    },
+    "tanisha-kayal": {
+      "name": "Tanisha Kayal",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhrT0zwWCwB0yc3xHao2nJslKUpdEFifIAGShC",
+      "links": [
+        "https://www.linkedin.com/in/tanishakayal",
+        "https://www.instagram.com/tanishakyl"
+      ]
+    },
+    "sarthak-dutta": {
+      "name": "Sarthak Dutta",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhyAg2bWNpF9aPhmx8sodeI6YTcGLbRkEqlQzw",
+      "links": [
+        "https://www.linkedin.com/in/sarthak-dutta",
+        "https://www.instagram.com/wassup.sarthak?igsh=MTlzYXQxMjk0ZnQ2bQ=="
+      ]
+    },
+    "aritrika-chatterjee": {
+      "name": "Aritrika Chatterjee",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh4WHlD6G4q9U7neCtJuQgrxMTDjKLVAhaW8Bo",
+      "links": [
+        "https://www.facebook.com/share/1B76dPjtYJ/",
+        "https://www.instagram.com/_a_riiy",
+        "https://www.linkedin.com/in/aritrika-chatterjee-247104308"
+      ]
+    },
+    "sambit-bhattacharjee": {
+      "name": "Sambit Bhattacharjee",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rhiqdy4M7TnETD9VYlwRobzQy4hqUA5OBimscI",
+      "links": [
+        "https://www.linkedin.com/in/sambit-bhattacharjee-76851731a"
+      ]
+    },
+    "shatadal-sinha-roy": {
+      "name": "Shatadal Sinha Roy",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhrDm6cMCwB0yc3xHao2nJslKUpdEFifIAGShC",
+      "links": []
+    },
+    "aditya-kumar-gupta": {
+      "name": "Aditya Kumar Gupta",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhOX5oU81ca4V7WCruF89fdx6RIPXtq1UjnsG2",
+      "links": [
+        "https://www.facebook.com/share/12GmE4ownR1/?mibextid=qi2Omg",
+        "https://www.instagram.com/_adiiiiiii._.04",
+        "https://x.com/EddY___04",
+        "https://www.linkedin.com/in/aditya-kumar-gupta-5616a129b"
+      ]
+    },
+    "monidipa-das": {
+      "name": "Monidipa Das",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhhIvuBvQtwXgj4lN2y8f5YkdRqHosM7AuUQTL",
+      "links": [
+        "https://www.linkedin.com/in/monidipa-das-058255381"
+      ]
+    },
+    "hrisikesh-ghosh": {
+      "name": "Hrisikesh Ghosh",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh32uOsfbXE0zcFG1Du6Bp4oNP5ZejtqOgASw9",
+      "links": [
+        "https://www.facebook.com/share/16HwyVvMdH/",
+        "https://www.instagram.com/hrisi_onroads",
+        "https://www.linkedin.com/in/hrisikesh-ghosh-771709353"
+      ]
+    },
+    "subarna-mukherjee": {
+      "name": "Subarna Mukherjee",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhqUXdaynJC7rcFY8KOnjVMTdwWvNki6x92AEB",
+      "links": [
+        "https://www.linkedin.com/in/subarna-mukherjee-32025a350",
+        "https://www.instagram.com/cheesy_muse?igsh=NXU3YjM2NDE5bmxk"
+      ]
+    },
+    "md-yasin": {
+      "name": "Md. Yasin",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhP3oGp7fbY9dtjrPTuZONcCWVk0BKfF5aXIoD",
+      "links": []
+    },
+    "anish-sasmal": {
+      "name": "Anish Sasmal",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhcPYTdIiXGqMdyI3nLsbTpwgfeZ2aP8YiBARh",
+      "links": [
+        "https://www.facebook.com/anish.sasmal.9",
+        "https://www.instagram.com/iam_anish___",
+        "https://x.com/AnishSasmal",
+        "https://www.linkedin.com/in/anish-sasmal-9a8111291"
+      ]
+    },
+    "subhasish-das": {
+      "name": "Subhasish Das",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhFc51pzh7I4KeCh1sPMzrTxXgoWancAERND3y",
+      "links": []
+    },
+    "ankit-roy": {
+      "name": "Ankit Roy",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhfCOrCuj14bJIcPdXvHT6olKN3mD0ZL2A8tGC",
+      "links": [
+        "https://www.linkedin.com/in/ankit-roy-12214b2b8?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_apphttps://www.linkedin.com/in/ankit-roy-12214b2b8",
+        "https://www.instagram.com/idontbiteneck?igsh=czFjcnQzcmQ3OW9q"
+      ]
+    },
+    "ritam-dey": {
+      "name": "Ritam Dey",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhhDlwIjQtwXgj4lN2y8f5YkdRqHosM7AuUQTL",
+      "links": [
+        "https://www.facebook.com/share/1EpY3SMJVj/",
+        "https://www.instagram.com/ritamdey68/",
+        "https://x.com/RitamDey315755?t=4SD9_iIsweoOuQspuSvVOA&s=09",
+        "https://www.linkedin.com/in/ritam-dey-9494a2326"
+      ]
+    },
+    "sovan-mondal": {
+      "name": "Sovan Mondal",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhLVJPfrDz7N63BHlPeJLcnjgKxb4RGhXAq8D9",
+      "links": [
+        "https://www.facebook.com/share/1McVJvidNu/",
+        "https://www.instagram.com/sovanm_07/",
+        "https://www.linkedin.com/in/sovan-mondal-99b440262"
+      ]
+    },
+    "debarshee-chakraborty": {
+      "name": "Debarshee Chakraborty",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhPa78TnfbY9dtjrPTuZONcCWVk0BKfF5aXIoD",
+      "links": [
+        "https://www.facebook.com/dinocodesx",
+        "https://www.instagram.com/dinocodesx/",
+        "https://x.com/dinocodesx",
+        "https://www.linkedin.com/in/dinocodesx"
+      ]
+    },
+    "rhritwika-das": {
+      "name": "Rhritwika Das",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh53DNuHI2A5xdTCzp14NZgUqi9tnQVbMWFfI3",
+      "links": [
+        "https://www.linkedin.com/in/rhritwika-das-b1b74b262/"
+      ]
+    },
+    "asmita-mukherjee": {
+      "name": "Asmita Mukherjee",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh8QDJj9SxEsPRyQ2pufkncJYveINZTb753qa4",
+      "links": [
+        "https://www.linkedin.com/in/asmita-mukherjee-53b494242"
+      ]
+    },
+    "swapnil-dassharma": {
+      "name": "Swapnil Dassharma",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh1VoT3Et7QV5tB8ivhMZbY4dapLFmDuzfUgol",
+      "links": [
+        "https://www.facebook.com/share/1E9EQicMRM/",
+        "https://www.instagram.com/swapnil_dassharma",
+        "https://www.linkedin.com/in/swapnil-dassharma-1b664b213"
+      ]
+    },
+    "dhrubajit-ghosh": {
+      "name": "Dhrubajit ghosh",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh2h3mPxtvh6KipNB1PlcXbs3dEYI79S0CgMzH",
+      "links": [
+        "https://www.facebook.com/share/16qFXU7iDX/",
+        "https://www.instagram.com/photography_with_abirla"
+      ]
+    },
+    "suvadeep-roy": {
+      "name": "Suvadeep roy",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhGbWfNm0R7mbe0Lq2XWIACxz3tvgYlT8ydcuU",
+      "links": [
+        "https://www.facebook.com/share/172aqqpBjC/",
+        "https://www.instagram.com/suvadeep_roy_777",
+        "https://x.com/RoySuvadeep7",
+        "https://www.linkedin.com/in/suvadeep-roy-a6281b273"
+      ]
+    },
+    "arpan-das": {
+      "name": "Arpan Das",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhiLLIuuTnETD9VYlwRobzQy4hqUA5OBimscIp",
+      "links": [
+        "https://www.facebook.com/share/1E2vLaWC7Z/",
+        "https://www.instagram.com/arpan_in_ashes/",
+        "https://www.linkedin.com/in/arpan-das-33713b2bb/"
+      ]
+    },
+    "sayan-mallick": {
+      "name": "Sayan Mallick",
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhFKVwrh7I4KeCh1sPMzrTxXgoWancAERND3y0",
+      "links": []
+    }
+  },
   "teams": [
     {
       "year": "2025-2026",
       "departments": [
         {
           "name": "Core Team",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-2 2xl:grid-cols-2",
           "members": [
             {
-              "name": "Debpratim Sharma",
-              "designation": "Convener",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhjK2jbXelnB2cSYNFZT34AMahi9XmQkvwRKHG",
-              "links": [
-                "https://www.facebook.com/share/18eYsdYadd/",
-                "https://www.instagram.com/me_ur_deb/",
-                "https://x.com/DebpratimSharm1/",
-                "https://www.linkedin.com/in/debpratim-sharma-916203267"
-              ]
+              "studentId": "debpratim-sharma",
+              "designation": "Convener"
             },
             {
-              "name": "Jayeeta Das",
-              "designation": "Treasurer",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhAfzF5bWjGkhi1g3pRxlCEBz7e4M6XLbqQnyF",
-              "links": [
-                "https://www.facebook.com/share/1BBcYsWTeM/?mibextid=qi2Omg",
-                "https://www.instagram.com/jayeeta908",
-                "https://x.com/17Jayeeta?t=t5r_BBXj-0JYHxidTsrjVw&s=08",
-                "https://www.linkedin.com/in/jayeeta-das-8014ba2a4"
-              ]
+              "studentId": "jayeeta-das",
+              "designation": "Treasurer"
             }
           ]
         },
         {
           "name": "Tech Team",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3",
           "members": [
             {
-              "name": "Indranil Das",
-              "designation": "Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh1VDGtdj7QV5tB8ivhMZbY4dapLFmDuzfUgol",
-              "links": [
-                "https://www.instagram.com/neel.sg_",
-                "https://www.linkedin.com/in/indranil-das-586837284"
-              ]
+              "studentId": "indranil-das",
+              "designation": "Lead"
             },
             {
-              "name": "Arijit Mondal",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhYAOsKQMed1tZu29y8JWAUijHqOI7MLx0FEfm",
-              "links": [
-                "https://www.linkedin.com/in/arijitmandal06"
-              ]
+              "studentId": "arijit-mondal",
+              "designation": "Co-Lead"
             },
             {
-              "name": "Achinta Siddhanta",
-              "designation": "Member",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhFKyoUEeh7I4KeCh1sPMzrTxXgoWancAERND3",
-              "links": [
-                "https://www.instagram.com/sidd.a03/",
-                "https://x.com/sidd_a03",
-                "https://www.linkedin.com/in/achinta-siddhanta"
-              ]
+              "studentId": "achinta-siddhanta",
+              "designation": "Member"
+            },
+            {
+              "studentId": "suplab-samui",
+              "designation": "Member"
             }
           ]
         },
         {
           "name": "Design Team",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3",
           "members": [
             {
-              "name": "Abhinandan Sadhukhan",
-              "designation": "Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhYkcZBzMed1tZu29y8JWAUijHqOI7MLx0FEfm",
-              "links": [
-                "https://www.linkedin.com/in/abhinandan-sadhukhan-5b011a269"
-              ]
+              "studentId": "abhinandan-sadhukhan",
+              "designation": "Lead"
             },
             {
-              "name": "Tanisha Kayal",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhrT0zwWCwB0yc3xHao2nJslKUpdEFifIAGShC",
-              "links": [
-                "https://www.linkedin.com/in/tanishakayal",
-                "https://www.instagram.com/tanishakyl"
-              ]
+              "studentId": "tanisha-kayal",
+              "designation": "Co-Lead"
             },
             {
-              "name": "Sarthak Dutta",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhyAg2bWNpF9aPhmx8sodeI6YTcGLbRkEqlQzw",
-              "links": [
-                "https://www.linkedin.com/in/sarthak-dutta",
-                "https://www.instagram.com/wassup.sarthak?igsh=MTlzYXQxMjk0ZnQ2bQ=="
-              ]
+              "studentId": "sarthak-dutta",
+              "designation": "Co-Lead"
             }
           ]
         },
         {
           "name": "Content Team",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3",
           "members": [
             {
-              "name": "Aritrika Chatterjee",
-              "designation": "Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh4WHlD6G4q9U7neCtJuQgrxMTDjKLVAhaW8Bo",
-              "links": [
-                "https://www.facebook.com/share/1B76dPjtYJ/",
-                "https://www.instagram.com/_a_riiy",
-                "https://www.linkedin.com/in/aritrika-chatterjee-247104308"
-              ]
+              "studentId": "aritrika-chatterjee",
+              "designation": "Lead"
             },
             {
-              "name": "Sambit Bhattacharjee",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rhiqdy4M7TnETD9VYlwRobzQy4hqUA5OBimscI",
-              "links": [
-                "https://www.linkedin.com/in/sambit-bhattacharjee-76851731a"
-              ]
+              "studentId": "sambit-bhattacharjee",
+              "designation": "Co-Lead"
+            },
+            {
+              "studentId": "shatadal-sinha-roy",
+              "designation": "Member"
             }
           ]
         },
         {
           "name": "PR & Marketing Team",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3",
           "members": [
             {
-              "name": "Aditya Kumar Gupta",
-              "designation": "Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhOX5oU81ca4V7WCruF89fdx6RIPXtq1UjnsG2",
-              "links": [
-                "https://www.facebook.com/share/12GmE4ownR1/?mibextid=qi2Omg",
-                "https://www.instagram.com/_adiiiiiii._.04",
-                "https://x.com/EddY___04",
-                "https://www.linkedin.com/in/aditya-kumar-gupta-5616a129b"
-              ]
+              "studentId": "aditya-kumar-gupta",
+              "designation": "Lead"
             },
             {
-              "name": "Monidipa Das",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhhIvuBvQtwXgj4lN2y8f5YkdRqHosM7AuUQTL",
-              "links": [
-                "https://www.linkedin.com/in/monidipa-das-058255381"
-              ]
+              "studentId": "monidipa-das",
+              "designation": "Co-Lead"
             }
           ]
         },
         {
           "name": "Photography Team",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3",
           "members": [
             {
-              "name": "Hrisikesh Ghosh",
-              "designation": "Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh32uOsfbXE0zcFG1Du6Bp4oNP5ZejtqOgASw9",
-              "links": [
-                "https://www.facebook.com/share/16HwyVvMdH/",
-                "https://www.instagram.com/hrisi_onroads",
-                "https://www.linkedin.com/in/hrisikesh-ghosh-771709353"
-              ]
+              "studentId": "hrisikesh-ghosh",
+              "designation": "Lead"
             },
             {
-              "name": "Subarna Mukherjee",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhqUXdaynJC7rcFY8KOnjVMTdwWvNki6x92AEB",
-              "links": [
-                "https://www.linkedin.com/in/subarna-mukherjee-32025a350",
-                "https://www.instagram.com/cheesy_muse?igsh=NXU3YjM2NDE5bmxk"
-              ]
+              "studentId": "subarna-mukherjee",
+              "designation": "Co-Lead"
+            },
+            {
+              "studentId": "md-yasin",
+              "designation": "Member"
             }
           ]
         },
         {
           "name": "Videography Team",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-3",
           "members": [
             {
-              "name": "Anish Sasmal",
-              "designation": "Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhcPYTdIiXGqMdyI3nLsbTpwgfeZ2aP8YiBARh",
-              "links": [
-                "https://www.facebook.com/anish.sasmal.9",
-                "https://www.instagram.com/iam_anish___",
-                "https://x.com/AnishSasmal",
-                "https://www.linkedin.com/in/anish-sasmal-9a8111291"
-              ]
+              "studentId": "anish-sasmal",
+              "designation": "Lead"
             },
             {
-              "name": "Subhasish Das",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhFc51pzh7I4KeCh1sPMzrTxXgoWancAERND3y",
-              "links": []
+              "studentId": "subhasish-das",
+              "designation": "Co-Lead"
             },
             {
-              "name": "Ankit Roy",
-              "designation": "Co-Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhfCOrCuj14bJIcPdXvHT6olKN3mD0ZL2A8tGC",
-              "links": [
-                "https://www.linkedin.com/in/ankit-roy-12214b2b8?utm_source=share&utm_campaign=share_via&utm_content=profile&utm_medium=android_apphttps://www.linkedin.com/in/ankit-roy-12214b2b8",
-                "https://www.instagram.com/idontbiteneck?igsh=czFjcnQzcmQ3OW9q"
-              ]
+              "studentId": "ankit-roy",
+              "designation": "Co-Lead"
             }
           ]
         }
@@ -209,85 +366,38 @@
       "departments": [
         {
           "name": "Team Leads",
-          "gridCols": "grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 2xl:grid-cols-4",
           "members": [
             {
-              "name": "Ritam Dey",
-              "designation": "Convener",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhhDlwIjQtwXgj4lN2y8f5YkdRqHosM7AuUQTL",
-              "links": [
-                "https://www.facebook.com/share/1EpY3SMJVj/",
-                "https://www.instagram.com/ritamdey68/",
-                "https://x.com/RitamDey315755?t=4SD9_iIsweoOuQspuSvVOA&s=09",
-                "https://www.linkedin.com/in/ritam-dey-9494a2326"
-              ]
+              "studentId": "ritam-dey",
+              "designation": "Convener"
             },
             {
-              "name": "Sovan Mondal",
-              "designation": "Treasurer",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhLVJPfrDz7N63BHlPeJLcnjgKxb4RGhXAq8D9",
-              "links": [
-                "https://www.facebook.com/share/1McVJvidNu/",
-                "https://www.instagram.com/sovanm_07/",
-                "https://www.linkedin.com/in/sovan-mondal-99b440262"
-              ]
+              "studentId": "sovan-mondal",
+              "designation": "Treasurer"
             },
             {
-              "name": "Debarshee Chakraborty",
-              "designation": "Tech Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhPa78TnfbY9dtjrPTuZONcCWVk0BKfF5aXIoD",
-              "links": [
-                "https://www.facebook.com/dinocodesx",
-                "https://www.instagram.com/dinocodesx/",
-                "https://x.com/dinocodesx",
-                "https://www.linkedin.com/in/dinocodesx"
-              ]
+              "studentId": "debarshee-chakraborty",
+              "designation": "Tech Lead"
             },
             {
-              "name": "Rhritwika Das",
-              "designation": "Design Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh53DNuHI2A5xdTCzp14NZgUqi9tnQVbMWFfI3",
-              "links": [
-                "https://www.linkedin.com/in/rhritwika-das-b1b74b262/"
-              ]
+              "studentId": "rhritwika-das",
+              "designation": "Design Lead"
             },
             {
-              "name": "Asmita Mukherjee",
-              "designation": "Content Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh8QDJj9SxEsPRyQ2pufkncJYveINZTb753qa4",
-              "links": [
-                "https://www.linkedin.com/in/asmita-mukherjee-53b494242"
-              ]
+              "studentId": "asmita-mukherjee",
+              "designation": "Content Lead"
             },
             {
-              "name": "Swapnil Dassharma",
-              "designation": "PR & Marketing Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh1VoT3Et7QV5tB8ivhMZbY4dapLFmDuzfUgol",
-              "links": [
-                "https://www.facebook.com/share/1E9EQicMRM/",
-                "https://www.instagram.com/swapnil_dassharma",
-                "https://www.linkedin.com/in/swapnil-dassharma-1b664b213"
-              ]
+              "studentId": "swapnil-dassharma",
+              "designation": "PR & Marketing Lead"
             },
             {
-              "name": "Dhrubajit ghosh",
-              "designation": "Photography Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9Rh2h3mPxtvh6KipNB1PlcXbs3dEYI79S0CgMzH",
-              "links": [
-                "https://www.facebook.com/share/16qFXU7iDX/",
-                "https://www.instagram.com/photography_with_abirla"
-              ]
+              "studentId": "dhrubajit-ghosh",
+              "designation": "Photography Lead"
             },
             {
-              "name": "Suvadeep roy",
-              "designation": "Videography Lead",
-              "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhGbWfNm0R7mbe0Lq2XWIACxz3tvgYlT8ydcuU",
-              "links": [
-                "https://www.facebook.com/share/172aqqpBjC/",
-                "https://www.instagram.com/suvadeep_roy_777",
-                "https://x.com/RoySuvadeep7",
-                "https://www.linkedin.com/in/suvadeep-roy-a6281b273"
-              ]
+              "studentId": "suvadeep-roy",
+              "designation": "Videography Lead"
             }
           ]
         }
@@ -296,31 +406,17 @@
   ],
   "previousConvenors": [
     {
-      "name": "Ritam Dey",
+      "studentId": "ritam-dey",
       "designation": "2024-2025",
-      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhNW0zALJ94ZGRyIOX6Q9jSgCkfhY73mP18pri",
-      "links": [
-        "https://www.facebook.com/share/1EpY3SMJVj/",
-        "https://www.instagram.com/ritamdey68/",
-        "https://x.com/RitamDey315755?t=4SD9_iIsweoOuQspuSvVOA&s=09",
-        "https://www.linkedin.com/in/ritam-dey-9494a2326"
-      ]
+      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhNW0zALJ94ZGRyIOX6Q9jSgCkfhY73mP18pri"
     },
     {
-      "name": "Arpan Das",
-      "designation": "2023-2024",
-      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhiLLIuuTnETD9VYlwRobzQy4hqUA5OBimscIp",
-      "links": [
-        "https://www.facebook.com/share/1E2vLaWC7Z/",
-        "https://www.instagram.com/arpan_in_ashes/",
-        "https://www.linkedin.com/in/arpan-das-33713b2bb/"
-      ]
+      "studentId": "arpan-das",
+      "designation": "2023-2024"
     },
     {
-      "name": "Sayan Mallick",
-      "designation": "2022-2023",
-      "imagePath": "https://bywh0yntxo.ufs.sh/f/k4bR25DaT9RhFKVwrh7I4KeCh1sPMzrTxXgoWancAERND3y0",
-      "links": []
+      "studentId": "sayan-mallick",
+      "designation": "2022-2023"
     }
   ]
 }

@@ -10,6 +10,18 @@ import {
 } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 
+interface Student {
+  name: string;
+  imagePath: string;
+  links?: string[];
+}
+
+interface TeamMemberRef {
+  studentId: string;
+  designation: string;
+  imagePath?: string;
+}
+
 interface Member {
   name: string;
   designation: string;
@@ -23,21 +35,26 @@ interface Department {
   members: Member[];
 }
 
-interface PreviousConvenor {
-  name: string;
-  designation: string;
-  imagePath: string;
-  links?: string[];
-}
-
 interface YearTeam {
   year: string;
   departments?: Department[];
 }
 
+interface RawDepartment {
+  name: string;
+  gridCols?: string;
+  members: TeamMemberRef[];
+}
+
+interface RawYearTeam {
+  year: string;
+  departments?: RawDepartment[];
+}
+
 interface TeamDataFile {
-  teams: YearTeam[];
-  previousConvenors?: PreviousConvenor[];
+  students: Record<string, Student>;
+  teams: RawYearTeam[];
+  previousConvenors?: TeamMemberRef[];
 }
 
 interface TeamSlide {
@@ -48,6 +65,8 @@ interface TeamSlide {
 }
 
 const CACHE_NAME = "scee-team-images-v1";
+// Duration (in milliseconds) each image stays visible before advancing in the slideshow
+const SLIDE_DURATION_MS = 1200;
 let memoryTeamData: YearTeam[] | null = null;
 let memoryPreloaded = false;
 
@@ -146,7 +165,7 @@ function TeamSlideshowCard({
 
     const interval = setInterval(() => {
       setCurrentIndex((prev) => (prev + 1) % slides.length);
-    }, 2200);
+    }, SLIDE_DURATION_MS);
 
     return () => {
       clearInterval(interval);
@@ -169,7 +188,7 @@ function TeamSlideshowCard({
       onMouseLeave={() => setIsHovered(false)}
       className="group relative m-0 aspect-[.8] w-[min(350px,44vw)] max-[700px]:w-[45vw] overflow-hidden rounded-md bg-[#d7d4d0] shadow-md select-none cursor-pointer will-change-transform"
     >
-      {/* Slideshow image with smooth fade transition (no hover scale) */}
+      {/* Slideshow image with smooth fade transition */}
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.img
           key={currentSlide.image}
@@ -273,14 +292,37 @@ export function TeamSection() {
         if (!res.ok) throw new Error(`HTTP error ${res.status}`);
         const data: TeamDataFile = await res.json();
 
+        const students = data.students ?? {};
+        const resolveMember = (ref: TeamMemberRef): Member | null => {
+          const student = students[ref.studentId];
+          if (!student) return null;
+          return {
+            name: student.name,
+            designation: ref.designation,
+            imagePath: ref.imagePath ?? student.imagePath,
+            links: student.links,
+          };
+        };
+
+        const resolvedTeams: YearTeam[] = data.teams.map((t) => ({
+          year: t.year,
+          departments: t.departments?.map((d) => ({
+            name: d.name,
+            gridCols: d.gridCols,
+            members: d.members
+              .map(resolveMember)
+              .filter((m): m is Member => m !== null),
+          })),
+        }));
+
         if (!isMounted) return;
-        setTeams(data.teams);
-        memoryTeamData = data.teams;
+        setTeams(resolvedTeams);
+        memoryTeamData = resolvedTeams;
 
         // Collect first slide per year for fast reveal, and remaining URLs for deferred caching
         const firstSlideUrls: string[] = [];
         const remainingUrls: string[] = [];
-        for (const t of data.teams) {
+        for (const t of resolvedTeams) {
           let foundFirst = false;
           if (t.departments) {
             for (const d of t.departments) {
@@ -299,7 +341,8 @@ export function TeamSection() {
         }
         if (data.previousConvenors) {
           for (const pc of data.previousConvenors) {
-            if (pc.imagePath) remainingUrls.push(pc.imagePath);
+            const imagePath = pc.imagePath ?? students[pc.studentId]?.imagePath;
+            if (imagePath) remainingUrls.push(imagePath);
           }
         }
 
