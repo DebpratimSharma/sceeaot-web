@@ -121,20 +121,21 @@ export function drawImageCover(
   x: number,
   y: number,
   w: number,
-  h: number
+  h: number,
+  targetAspectRatio?: number
 ) {
   const imgRatio = img.naturalWidth / img.naturalHeight;
-  const canvasRatio = w / h;
+  const targetRatio = targetAspectRatio ?? w / h;
   let sourceX = 0;
   let sourceY = 0;
   let sourceWidth = img.naturalWidth;
   let sourceHeight = img.naturalHeight;
 
-  if (imgRatio > canvasRatio) {
-    sourceWidth = img.naturalHeight * canvasRatio;
+  if (imgRatio > targetRatio) {
+    sourceWidth = img.naturalHeight * targetRatio;
     sourceX = (img.naturalWidth - sourceWidth) / 2;
   } else {
-    sourceHeight = img.naturalWidth / canvasRatio;
+    sourceHeight = img.naturalWidth / targetRatio;
     sourceY = (img.naturalHeight - sourceHeight) / 2;
   }
 
@@ -245,21 +246,6 @@ function ensureGsapRegistered() {
   gsapRegistered = true;
 }
 
-export const DEFAULT_CAROUSEL_IMAGES = [
-  "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1620641788421-7a1c342ea42e?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1634017839464-5c339ebe3cb4?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1618172193763-c511deb635ca?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1633167606207-d840b5070fc2?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1614850523459-c2f4c699c52e?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1518770660439-4636190af475?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1504384308090-c894fdcc538d?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1451187580459-43490279c0fa?q=80&w=1024&auto=format&fit=crop",
-  "https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=1024&auto=format&fit=crop",
-];
-
 export interface CinematicCarouselProps {
   images?: string[];
   scrollLength?: string;
@@ -340,12 +326,36 @@ export function SushCinematicCarousel({
     image12,
   ].filter(Boolean) as string[];
 
+  const [jsonImages, setJsonImages] = useState<string[]>([]);
+  const hasExplicitImages =
+    (userImages !== undefined && userImages.length > 0) || individualImages.length > 0;
+
+  useEffect(() => {
+    if (hasExplicitImages) return;
+    let isMounted = true;
+    fetch("/data/event-pictures.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: unknown) => {
+        if (!isMounted || !Array.isArray(data)) return;
+        const validUrls = data.filter((item): item is string => typeof item === "string" && item.length > 0);
+        if (validUrls.length > 0) {
+          setJsonImages(validUrls);
+        }
+      })
+      .catch((err) => {
+        console.error("[CinematicCarousel] Failed to load event pictures:", err);
+      });
+    return () => {
+      isMounted = false;
+    };
+  }, [hasExplicitImages]);
+
   const images =
     userImages && userImages.length > 0
       ? userImages
       : individualImages.length > 0
       ? individualImages
-      : DEFAULT_CAROUSEL_IMAGES;
+      : jsonImages;
 
   const [isLoading, setIsLoading] = useState(true);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -356,7 +366,7 @@ export function SushCinematicCarousel({
   externalProgressRef.current = externalProgress;
 
   useIsomorphicLayoutEffect(() => {
-    if (!canvasRef.current || !containerRef.current) return;
+    if (!canvasRef.current || !containerRef.current || images.length === 0) return;
 
     ensureGsapRegistered();
 
@@ -365,13 +375,13 @@ export function SushCinematicCarousel({
     let isInView = true;
     let sceneReady = false;
 
-    // Initialize OGL Renderer (cap DPR at 1.5 to reduce fragment fill-rate overhead on HiDPI displays)
+    // Initialize OGL Renderer (cap DPR at 2 for crisp HiDPI rendering)
     // preserveDrawingBuffer keeps the last rendered frame intact when the render-on-demand loop sleeps
     const renderer = new Renderer({
       canvas: canvasRef.current,
       width: window.innerWidth,
       height: window.innerHeight,
-      dpr: Math.min(window.devicePixelRatio, 1.5),
+      dpr: Math.min(window.devicePixelRatio, 2),
       alpha: true,
       antialias: true,
       preserveDrawingBuffer: true,
@@ -436,16 +446,16 @@ export function SushCinematicCarousel({
 
     const hardwareLimit = gl.getParameter(gl.MAX_TEXTURE_SIZE) || 4096;
     const isMobileDevice = window.innerWidth < 768;
-    // Use exact power-of-two dimensions so mipmapping works across WebGL1 & WebGL2 with 4x less VRAM
-    const atlasWidth = isMobileDevice ? 2048 : Math.min(hardwareLimit, 4096);
-    const atlasHeight = isMobileDevice ? 256 : 512;
+    // Maximize power-of-two atlas width up to GPU limit so each full-width photo retains high pixel density
+    const atlasWidth = isMobileDevice ? Math.min(hardwareLimit, 8192) : Math.min(hardwareLimit, 16384);
+    const maxAtlasHeight = isMobileDevice ? Math.min(hardwareLimit, 1024) : Math.min(hardwareLimit, 2048);
 
     // Canvas texture accumulator
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: false, alpha: false });
     const numImages = images.length;
     canvas.width = atlasWidth;
-    canvas.height = atlasHeight;
+    canvas.height = isMobileDevice ? 512 : 1024;
 
     let loadedImages = 0;
     const imageElements: HTMLImageElement[] = [];
@@ -461,11 +471,7 @@ export function SushCinematicCarousel({
     const uvAnim = { offset: 0 };
     const lastOffset = { current: 0 };
     const velocity = { current: 0 };
-
-    const circumference = 2 * Math.PI * cylinderConfig.radius;
-    const textureAspectRatio = imageConfig.height / (imageConfig.width * images.length);
-    const idealHeight = circumference * textureAspectRatio;
-    const heightCorrection = idealHeight / activeCylinderConfig.height;
+    let radiusMultiplier = 1;
 
     let lastWidth = window.innerWidth;
     let resizeRafId: number | undefined;
@@ -493,18 +499,23 @@ export function SushCinematicCarousel({
         if (cylinderMesh) {
           // Uniform horizontal scale maintains strictly upright geometry without shear
           cylinderMesh.scale.set(
+            newDimensions.cylinderScale * radiusMultiplier,
             newDimensions.cylinderScale,
-            newDimensions.cylinderScale * (newDimensions.isMobile ? heightCorrection : 1),
-            newDimensions.cylinderScale
+            newDimensions.cylinderScale * radiusMultiplier
           );
         }
 
         particles.forEach((p) => {
-          (p.program.uniforms.uScale as { value: number }).value = newDimensions.cylinderScale;
+          (p.program.uniforms.uScale as { value: number }).value =
+            newDimensions.cylinderScale * radiusMultiplier;
         });
 
-        if (cameraAnim.z === 8 || cameraAnim.z === 7 || cameraAnim.z === 6) {
-          cameraAnim.z = newDimensions.cameraZ;
+        if (
+          Math.abs(cameraAnim.z - 8 * radiusMultiplier) < 1e-3 ||
+          Math.abs(cameraAnim.z - 7 * radiusMultiplier) < 1e-3 ||
+          Math.abs(cameraAnim.z - 6 * radiusMultiplier) < 1e-3
+        ) {
+          cameraAnim.z = newDimensions.cameraZ * radiusMultiplier;
         }
 
         resumeIfNeeded();
@@ -635,17 +646,47 @@ export function SushCinematicCarousel({
     const onImageSettled = () => {
       if (!isActive) return;
       loadedImages++;
-      const totalCanvasWidth = canvas.width;
-      const canvasHeight = canvas.height;
 
       if (loadedImages === numImages && ctx) {
+        const imageAspects = imageElements.map((imgEl) =>
+          imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0
+            ? imgEl.naturalWidth / imgEl.naturalHeight
+            : 1.5
+        );
+        const totalAspect = imageAspects.reduce((sum, aspect) => sum + aspect, 0);
+
+        // Pick a power-of-two height that matches the horizontal pixel density (~1:1 texture pixels)
+        const idealCanvasHeight = atlasWidth / totalAspect;
+        let resolvedHeight = 512;
+        while (resolvedHeight < idealCanvasHeight && resolvedHeight * 2 <= maxAtlasHeight) {
+          resolvedHeight *= 2;
+        }
+        canvas.height = Math.min(resolvedHeight, maxAtlasHeight);
+
+        const totalCanvasWidth = canvas.width;
+        const canvasHeight = canvas.height;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        // Expand cylinder radius so every image fits at its full width without horizontal cropping or stretching
+        const { radiusX, radiusZ } = activeCylinderConfig;
+        const basePerimeter =
+          Math.PI *
+          (3 * (radiusX + radiusZ) - Math.sqrt((3 * radiusX + radiusZ) * (radiusX + 3 * radiusZ)));
+        const desiredPerimeter = activeCylinderConfig.height * totalAspect;
+        radiusMultiplier = Math.max(1, desiredPerimeter / basePerimeter);
+        const actualPerimeter = basePerimeter * radiusMultiplier;
+
+        let cumAspect = 0;
         imageElements.forEach((imgEl, i) => {
-          const xStartExact = (i / numImages) * totalCanvasWidth;
-          const xEndExact = ((i + 1) / numImages) * totalCanvasWidth;
-          const xPos = Math.floor(xStartExact);
-          const xEnd = Math.floor(xEndExact);
+          const aspect = imageAspects[i];
+          const xPos = Math.floor((cumAspect / totalAspect) * totalCanvasWidth);
+          cumAspect += aspect;
+          const xEnd = Math.floor((cumAspect / totalAspect) * totalCanvasWidth);
           const drawWidthActual = xEnd - xPos;
-          drawImageCover(ctx, imgEl, xPos, 0, drawWidthActual, canvasHeight);
+          const panelAspectRatio =
+            (actualPerimeter * (aspect / totalAspect)) / activeCylinderConfig.height;
+          drawImageCover(ctx, imgEl, xPos, 0, drawWidthActual, canvasHeight, panelAspectRatio);
         });
 
         textureObj = new Texture(gl, {
@@ -654,6 +695,7 @@ export function SushCinematicCarousel({
           minFilter: gl.LINEAR_MIPMAP_LINEAR,
           magFilter: gl.LINEAR,
           generateMipmaps: true,
+          anisotropy: Math.min(8, renderer.parameters.maxAnisotropy || 1),
         });
         textureObj.image = canvas;
         textureObj.needsUpdate = true;
@@ -669,15 +711,18 @@ export function SushCinematicCarousel({
           cullFace: null,
         });
 
-        // The cylinder mesh is mounted directly to scene with zero rotation and uniform scale
+        // The cylinder mesh is mounted directly to scene with zero rotation and expanded X/Z radius
         cylinderMesh = new Mesh(gl, { geometry, program: cylinderProgram });
         cylinderMesh.setParent(scene);
         cylinderMesh.rotation.set(0, 0, 0);
         cylinderMesh.scale.set(
+          dimensions.cylinderScale * radiusMultiplier,
           dimensions.cylinderScale,
-          dimensions.cylinderScale * (dimensions.isMobile ? heightCorrection : 1),
-          dimensions.cylinderScale
+          dimensions.cylinderScale * radiusMultiplier
         );
+
+        cameraAnim.z = dimensions.cameraZ * radiusMultiplier;
+        camera.position.set(cameraAnim.x, cameraAnim.y, cameraAnim.z);
 
         setIsLoading(false);
 
@@ -708,17 +753,35 @@ export function SushCinematicCarousel({
         tl.to(cameraAnim, {
           x: 0,
           y: 0,
-          z: dimensions.cameraZ,
+          z: dimensions.cameraZ * radiusMultiplier,
           duration: 1,
           ease: "cinematicSilk",
         })
-          .to(cameraAnim, { x: 0, y: 5.0, z: 4.8, duration: 1.5, ease: "cinematicFlow" }) // Top angle shows symmetrical ellipse
-          .to(cameraAnim, { x: 0, y: 1.6, z: 2.2, duration: 2, ease: "cinematicLinear" }) // Descending smoothly into cylinder
-          .to(cameraAnim, { x: 0, y: 0, z: 0.8, duration: 2.5, ease: "power1.inOut" }) // Inside the cylinder
+          .to(cameraAnim, {
+            x: 0,
+            y: 5.0 * radiusMultiplier,
+            z: 4.8 * radiusMultiplier,
+            duration: 1.5,
+            ease: "cinematicFlow",
+          }) // Top angle shows symmetrical ellipse
+          .to(cameraAnim, {
+            x: 0,
+            y: 1.6 * radiusMultiplier,
+            z: 2.2 * radiusMultiplier,
+            duration: 2,
+            ease: "cinematicLinear",
+          }) // Descending smoothly into cylinder
           .to(cameraAnim, {
             x: 0,
             y: 0,
-            z: dimensions.cameraZ,
+            z: 0.8 * radiusMultiplier,
+            duration: 2.5,
+            ease: "power1.inOut",
+          }) // Inside the cylinder
+          .to(cameraAnim, {
+            x: 0,
+            y: 0,
+            z: dimensions.cameraZ * radiusMultiplier,
             duration: 1.5,
             ease: "cinematicSmooth",
           }); // Returns to front eye-level view
@@ -757,7 +820,7 @@ export function SushCinematicCarousel({
               uOpacity: { value: 0 },
               uAngleOffset: { value: 0 },
               uEllipseRatio: { value: currentRatio },
-              uScale: { value: dimensions.cylinderScale },
+              uScale: { value: dimensions.cylinderScale * radiusMultiplier },
             },
             transparent: true,
             depthTest: true,
