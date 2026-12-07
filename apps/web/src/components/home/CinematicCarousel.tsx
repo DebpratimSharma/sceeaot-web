@@ -289,7 +289,7 @@ export function SushCinematicCarousel({
   scrollStart = "top top",
   darkness = 0.25,
   backgroundColor = "#030101",
-  rotationSpeed = 19.79,
+  rotationSpeed = 9.895,
   ellipseRatio,
   title = "A Glimpse into Our Universe",
   subtitle = "Scroll through the moments, projects, and creative breakthroughs.",
