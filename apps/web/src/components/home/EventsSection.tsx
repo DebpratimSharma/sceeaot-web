@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from "framer-motion";
 import { Projector } from "lucide-react";
 import AnimatedButton from "./AnimatedButton";
 import { CinematicCarousel } from "./CinematicCarousel";
@@ -243,6 +243,39 @@ export function EventsSection() {
   // Pointer events toggling to prevent interactions with off-screen panels
   const stagePointerEvents = useTransform(smoothProgress, (v) => (v < 0.47 ? "auto" : "none"));
   const nextScreenPointerEvents = useTransform(smoothProgress, (v) => (v > 0.37 ? "auto" : "none"));
+
+  // Invert navbar colors when the dark CinematicCarousel is visible under the navbar
+  const lastNavbarDarkRef = useRef(false);
+  const syncNavbarTheme = (progressValue: number) => {
+    const rect = containerRef.current?.getBoundingClientRect();
+    const isSectionUnderNavbar = Boolean(rect && rect.top <= 80 && rect.bottom > 80);
+    const shouldInvert = progressValue >= 0.53 && isSectionUnderNavbar;
+    if (shouldInvert !== lastNavbarDarkRef.current) {
+      lastNavbarDarkRef.current = shouldInvert;
+      window.dispatchEvent(
+        new CustomEvent("showreel-toggle", { detail: { active: shouldInvert } })
+      );
+    }
+  };
+
+  useMotionValueEvent(smoothProgress, "change", (latest) => {
+    syncNavbarTheme(latest);
+  });
+
+  useEffect(() => {
+    const handleScroll = () => syncNavbarTheme(smoothProgress.get());
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (lastNavbarDarkRef.current) {
+        lastNavbarDarkRef.current = false;
+        window.dispatchEvent(
+          new CustomEvent("showreel-toggle", { detail: { active: false } })
+        );
+      }
+    };
+  }, [smoothProgress]);
 
   return (
     <section ref={containerRef} className="relative h-[680vh] w-full" id="events">
