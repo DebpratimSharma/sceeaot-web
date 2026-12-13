@@ -4,6 +4,7 @@ import { useState } from "react";
 import { EventsSection } from "@/components/home/EventsSection";
 import { FaqSection } from "@/components/home/FaqSection";
 import { HeroSection } from "@/components/home/HeroSection";
+import { HomeScrollSnap } from "@/components/home/HomeScrollSnap";
 import { StatementSection } from "@/components/home/StatementSection";
 import { TeamSection } from "@/components/home/TeamSection";
 
@@ -12,6 +13,7 @@ export default function HomePage() {
 
   return (
     <main className="site-shell overflow-x-clip">
+      <HomeScrollSnap />
       <HeroSection>
         <StatementSection />
       </HeroSection>

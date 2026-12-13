@@ -395,7 +395,11 @@ export function TeamSection() {
   }, []);
 
   return (
-    <section ref={sectionRef} className="pb-14 md:pb-20 overflow-hidden" id="team">
+    <section
+      ref={sectionRef}
+      className="pb-14 md:pb-20 lg:min-h-screen lg:flex lg:flex-col lg:justify-center overflow-hidden"
+      id="team"
+    >
       <motion.div
         initial={{ opacity: 0, y: 30 }}
         whileInView={{ opacity: 1, y: 0 }}

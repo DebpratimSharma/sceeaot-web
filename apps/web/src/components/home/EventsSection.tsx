@@ -291,18 +291,21 @@ export function EventsSection() {
             animateLine={false}
             scrollProgress={smoothProgress}
             rotateRange={[0, 0.38]}
-            badgeClassName="left-1/2 -translate-x-1/2 md:left-[48%] z-30"
+            badgeClassName="left-[calc(85%-0.5px)] sm:left-[calc(70%-0.5px)] md:left-[calc(48%-0.5px)] -translate-x-1/2 z-30"
           />
 
           {/* Content Area: Whole Left + Right track scrolling horizontally together */}
-          <div className="flex-1 w-full h-full overflow-hidden flex items-stretch relative">
+          <div
+            className="flex-1 w-full h-full overflow-hidden flex items-stretch relative"
+            style={{ containerType: "inline-size" }}
+          >
             <motion.div
               ref={trackRef}
               style={{ x: trackX }}
               className="h-full w-max shrink-0 flex flex-row items-stretch will-change-transform"
             >
               {/* Left Column: Heading & View All Events */}
-              <div className="w-[85vw] sm:w-[70vw] md:w-[48vw] h-full flex flex-col justify-center px-8 md:px-14 lg:px-24 border-r border-[var(--line)] shrink-0 z-20">
+              <div className="w-[85cqw] sm:w-[70cqw] md:w-[48cqw] h-full flex flex-col justify-center px-8 md:px-14 lg:px-24 border-r border-[var(--line)] shrink-0 z-20">
                 <div className="max-w-[460px] mx-auto flex flex-col items-center text-center">
                   <h2 className="m-0 font-familjen font-normal text-[52px] leading-[48px] md:text-[100px] md:leading-[90px] tracking-[-5px] text-[#424347] text-center">
                     Discover<br />Our Events
@@ -318,7 +321,7 @@ export function EventsSection() {
                 </div>
               </div>
 
-              {/* Event Cards + End-of-track CTA */}
+              {/* Event Cards */}
               <div className="h-full flex items-stretch gap-8 md:gap-10 lg:gap-12 pl-8 md:pl-12 lg:pl-14 pr-0 shrink-0">
                 {events.slice(0, 4).map((event, index) => (
                   <div key={event.id || index} className="h-full flex items-center gap-8 md:gap-10 lg:gap-12 shrink-0">
@@ -329,20 +332,20 @@ export function EventsSection() {
                     />
                   </div>
                 ))}
+              </div>
 
-                {/* End-of-track CTA Panel anchoring to /events */}
-                <div className="w-screen md:w-[52vw] h-full shrink-0 flex flex-col items-center justify-center text-center px-8 md:px-12 select-none">
-                  <h3 className="m-0 max-w-[540px] font-familjen font-normal text-[36px] leading-[36px] md:text-[50px] md:leading-[45px] tracking-[-2.5px] text-[#424347] text-center">
-                    Explore more events, workshops, and experiences.
-                  </h3>
-                  <AnimatedButton
-                    theme="light"
-                    href="/events"
-                    className="mt-8 w-[230px] sm:w-[250px] font-martian font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-[#424347]"
-                  >
-                    VIEW ALL EVENTS
-                  </AnimatedButton>
-                </div>
+              {/* End-of-track CTA Panel anchoring to /events */}
+              <div className="w-[100cqw] md:w-[52cqw] h-full shrink-0 flex flex-col items-center justify-center text-center px-8 md:px-12 select-none">
+                <h3 className="m-0 max-w-[540px] font-familjen font-normal text-[36px] leading-[36px] md:text-[50px] md:leading-[45px] tracking-[-2.5px] text-[#424347] text-center">
+                  Explore more events, workshops, and experiences.
+                </h3>
+                <AnimatedButton
+                  theme="light"
+                  href="/events"
+                  className="mt-8 w-[230px] sm:w-[250px] font-martian font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-[#424347]"
+                >
+                  VIEW ALL EVENTS
+                </AnimatedButton>
               </div>
             </motion.div>
           </div>

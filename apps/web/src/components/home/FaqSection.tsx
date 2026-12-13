@@ -14,7 +14,7 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
       className="relative flex h-[100svh] w-full items-center justify-center py-10 sm:py-12 md:py-16 lg:py-20 overflow-hidden"
       id="faq"
     >
-      <div className="w-full max-h-full overflow-y-auto px-6 sm:px-10 md:px-14 lg:px-20 xl:px-28">
+      <div className="w-full max-h-full overflow-y-auto overflow-x-hidden px-6 sm:px-10 md:px-14 lg:px-20 xl:px-28 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[44fr_56fr] gap-12 lg:gap-16 xl:gap-24 items-center">
           {/* Left Column: Heading & Subtitle */}
           <motion.div
