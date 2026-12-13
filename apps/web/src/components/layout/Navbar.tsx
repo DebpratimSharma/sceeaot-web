@@ -221,7 +221,7 @@ export function Navbar({
           {/* Sound Toggle (Circular Icon Button) */}
           <button
             type="button"
-            className={`size-9 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer border ${useLightControls
+            className={`size-9 rounded-full flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer ${useLightControls
               ? "bg-[#1c1d20]/10 text-[#1c1d20] border-transparent hover:bg-[#1c1d20]/20"
               : "bg-[#1c1d20]/80 border-white/20 text-white/90 hover:bg-black hover:border-white/40"
               }`}

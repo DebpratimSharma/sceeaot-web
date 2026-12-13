@@ -2,7 +2,6 @@
 
 import { createContext, useContext, useRef } from "react";
 import { motion, useScroll, useTransform, useSpring, type MotionValue } from "framer-motion";
-import { Globe } from "lucide-react";
 import { homeAssets } from "./content";
 import { StatementSection } from "./StatementSection";
 import { AnimatedButton } from "./AnimatedButton";
@@ -151,7 +150,7 @@ export function HeroSection({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Instagram"
-                  className="size-10 rounded-full bg-[#1c1d20]/80 border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
+                  className="size-10 rounded-full bg-[#1c1d20]/80 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
                 >
                   <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                     <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
@@ -165,7 +164,7 @@ export function HeroSection({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="LinkedIn"
-                  className="size-10 rounded-full bg-[#1c1d20]/80 border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
+                  className="size-10 rounded-full bg-[#1c1d20]/80 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
                 >
                   <svg className="size-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.46 8.76a1.65 1.65 0 0 0 1.66-1.65A1.66 1.66 0 0 0 6.46 5.46a1.66 1.66 0 0 0-1.66 1.65 1.65 1.65 0 0 0 1.66 1.65m1.39 9.94v-8.37H5.07v8.37h2.78z" />
@@ -177,7 +176,7 @@ export function HeroSection({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="Facebook"
-                  className="size-10 rounded-full bg-[#1c1d20]/80 border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
+                  className="size-10 rounded-full bg-[#1c1d20]/80 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
                 >
                   <svg className="size-4" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
@@ -189,7 +188,7 @@ export function HeroSection({
                   target="_blank"
                   rel="noreferrer"
                   aria-label="X (Twitter)"
-                  className="size-10 rounded-full bg-[#1c1d20]/80 border border-white/15 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
+                  className="size-10 rounded-full bg-[#1c1d20]/80 flex items-center justify-center text-white/80 hover:text-white hover:border-white/40 hover:bg-black hover:scale-110 transition-all cursor-pointer"
                 >
                   <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor">
                     <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
@@ -200,20 +199,13 @@ export function HeroSection({
 
             {/* Bottom Right: EST 2022 Card + Subtext */}
             <div className="flex flex-col items-start sm:items-end">
-              <div className="flex items-center gap-3.5 rounded-lg border border-white/15 bg-black/30 px-3.5 py-2.5 backdrop-blur-sm">
-                <div className="flex flex-col items-center">
-                  <Globe className="size-4 text-white/90" strokeWidth={1.5} />
-                  <span className="mt-0.5 font-inter font-normal text-[12px] leading-[16px] tracking-[-0.12px] text-[#DDDDD9]">
-                    EST. 2022
-                  </span>
-                </div>
-                <div className="h-7 w-px bg-white/20" />
-                <p className="m-0 font-inter font-normal text-[12px] leading-[16px] tracking-[-0.12px] text-[#DDDDD9] text-left">
-                  4+ YEARS OF COMMUNITY
-                  <br />
-                  DRIVEN INNOVATION.
-                </p>
-              </div>
+              <img
+                src="/images/about-header.svg"
+                alt="EST. 2022 - 4+ years of community driven innovation"
+                width={262}
+                height={63}
+                className="w-[262px] max-w-full h-auto select-none"
+              />
               <p className="m-0 mt-2 max-w-[261px] font-inter font-normal text-[14px] leading-[20px] tracking-[0px] text-[#DDDDD9] text-left">
                 Events, innovation, and experiences curated to inspire, connect, and empower students.
               </p>

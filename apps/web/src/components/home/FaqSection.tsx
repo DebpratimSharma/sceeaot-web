@@ -11,11 +11,11 @@ interface FaqSectionProps {
 export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
   return (
     <section
-      className="relative flex min-h-[100svh] w-full items-center justify-center py-20 md:py-28 lg:py-32 overflow-hidden"
+      className="relative flex h-[100svh] w-full items-center justify-center py-10 sm:py-12 md:py-16 lg:py-20 overflow-hidden"
       id="faq"
     >
-      <div className="w-full px-6 sm:px-10 md:px-14 lg:px-20 xl:px-28">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[44%_56%] gap-12 lg:gap-16 xl:gap-24 items-center">
+      <div className="w-full max-h-full overflow-y-auto px-6 sm:px-10 md:px-14 lg:px-20 xl:px-28">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[44fr_56fr] gap-12 lg:gap-16 xl:gap-24 items-center">
           {/* Left Column: Heading & Subtitle */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
@@ -54,7 +54,7 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
                     type="button"
                     onClick={() => onToggle(index)}
                     aria-expanded={isOpen}
-                    className="group flex w-full items-center justify-between py-3.5 sm:py-4 text-left transition-colors cursor-pointer"
+                    className="group flex w-full items-center justify-between pt-3.5 sm:pt-4 pb-[15.4px] sm:pb-[17.6px] text-left transition-colors cursor-pointer"
                   >
                     <span
                       className="font-inter font-medium text-[20px] leading-[24px] tracking-normal text-[#666668] transition-colors pr-4"
@@ -78,7 +78,7 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
                         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-4 sm:pb-5 font-familjen font-normal text-[20px] leading-[24px] md:text-[28px] md:leading-[28px] tracking-[-1px] text-[#555558]">
+                        <p className="pb-4 sm:pb-5 font-familjen font-normal text-[20px] leading-[32px] md:text-[28px] md:leading-[32px] tracking-[-1px] text-[#555558]">
                           {answer}
                         </p>
                       </motion.div>

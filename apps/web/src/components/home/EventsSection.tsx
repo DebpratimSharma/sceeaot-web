@@ -190,7 +190,7 @@ export function EventsSection() {
     function updateScrollRange() {
       if (!trackRef.current) return;
       const parent = trackRef.current.parentElement;
-      const parentWidth = parent ? parent.clientWidth : (typeof window !== "undefined" && window.innerWidth >= 768 ? window.innerWidth * 0.52 : 360);
+      const parentWidth = parent ? parent.clientWidth : (typeof window !== "undefined" ? window.innerWidth : 1200);
       const totalWidth = trackRef.current.offsetWidth;
       const range = Math.max(0, totalWidth - parentWidth);
       setScrollRange(range);
@@ -294,32 +294,32 @@ export function EventsSection() {
             badgeClassName="left-1/2 -translate-x-1/2 md:left-[48%] z-30"
           />
 
-          {/* Content Area: Left pinned column and Right horizontally sliding track */}
-          <div className="flex-1 w-full h-full flex flex-col md:flex-row relative overflow-hidden">
-            {/* Left Column: Fixed / Pinned Heading & View All Events */}
-            <div className="w-full md:w-[48%] h-auto md:h-full flex flex-col justify-center px-8 md:px-14 lg:px-24 py-6 md:py-0 border-b md:border-b-0 md:border-r border-[var(--line)] shrink-0 z-20">
-              <div className="max-w-[460px] mx-auto flex flex-col items-center text-center">
-                <h2 className="m-0 font-familjen font-normal text-[52px] leading-[48px] md:text-[100px] md:leading-[90px] tracking-[-5px] text-[#424347] text-center">
-                  Discover<br />Our Events
-                </h2>
+          {/* Content Area: Whole Left + Right track scrolling horizontally together */}
+          <div className="flex-1 w-full h-full overflow-hidden flex items-stretch relative">
+            <motion.div
+              ref={trackRef}
+              style={{ x: trackX }}
+              className="h-full w-max shrink-0 flex flex-row items-stretch will-change-transform"
+            >
+              {/* Left Column: Heading & View All Events */}
+              <div className="w-[85vw] sm:w-[70vw] md:w-[48vw] h-full flex flex-col justify-center px-8 md:px-14 lg:px-24 border-r border-[var(--line)] shrink-0 z-20">
+                <div className="max-w-[460px] mx-auto flex flex-col items-center text-center">
+                  <h2 className="m-0 font-familjen font-normal text-[52px] leading-[48px] md:text-[100px] md:leading-[90px] tracking-[-5px] text-[#424347] text-center">
+                    Discover<br />Our Events
+                  </h2>
 
-                <AnimatedButton
-                  theme="light"
-                  href="/events"
-                  className="mt-5 w-full max-w-[240px] font-martian font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-[#424347]"
-                >
-                  VIEW ALL EVENTS
-                </AnimatedButton>
+                  <AnimatedButton
+                    theme="light"
+                    href="/events"
+                    className="mt-5 w-full max-w-[240px] font-martian font-normal text-[14px] leading-[20px] tracking-[-0.16px] text-[#424347]"
+                  >
+                    VIEW ALL EVENTS
+                  </AnimatedButton>
+                </div>
               </div>
-            </div>
 
-            {/* Right Column: Horizontally Sliding Events Track */}
-            <div className="w-full md:w-[52%] flex-1 h-full overflow-hidden flex items-stretch relative">
-              <motion.div
-                ref={trackRef}
-                style={{ x: trackX }}
-                className="h-full w-max shrink-0 flex items-stretch gap-8 md:gap-10 lg:gap-12 pl-8 md:pl-12 lg:pl-14 pr-0 will-change-transform"
-              >
+              {/* Event Cards + End-of-track CTA */}
+              <div className="h-full flex items-stretch gap-8 md:gap-10 lg:gap-12 pl-8 md:pl-12 lg:pl-14 pr-0 shrink-0">
                 {events.slice(0, 4).map((event, index) => (
                   <div key={event.id || index} className="h-full flex items-center gap-8 md:gap-10 lg:gap-12 shrink-0">
                     <EventCard event={event} index={index} />
@@ -343,8 +343,8 @@ export function EventsSection() {
                     VIEW ALL EVENTS
                   </AnimatedButton>
                 </div>
-              </motion.div>
-            </div>
+              </div>
+            </motion.div>
           </div>
         </motion.div>
 
@@ -392,7 +392,7 @@ export function EventsSection() {
           <div className="absolute bottom-8 sm:bottom-10 md:bottom-12 left-0 right-0 flex items-center justify-center z-20">
             <button
               type="button"
-              className="group relative inline-flex items-center justify-center rounded-full bg-transparent hover:bg-white/[0.06] transition-transform duration-300 text-[10px] sm:text-[11px] font-mono tracking-[0.14em] uppercase cursor-pointer active:scale-95"
+              className="group relative inline-flex items-center justify-center rounded-full bg-transparent hover:bg-white/[0.06] transition-transform duration-300 font-inter font-normal text-[14px] leading-[20px] tracking-[-0.16px] uppercase cursor-pointer active:scale-95"
               aria-label="View Showreel"
             >
               <motion.span
@@ -400,7 +400,7 @@ export function EventsSection() {
                 className="inline-flex items-center gap-2.5 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full border border-[#1c1d20]/30 text-[#1c1d20]"
               >
                 <Projector className="size-3.5 sm:size-4 stroke-[1.6] transition-transform duration-200 group-hover:scale-110" />
-                <span className="font-medium">VIEW SHOWREEL</span>
+                <span>VIEW SHOWREEL</span>
               </motion.span>
               <motion.span
                 aria-hidden="true"
@@ -408,7 +408,7 @@ export function EventsSection() {
                 className="absolute inset-0 inline-flex items-center justify-center gap-2.5 px-5 py-2 sm:px-6 sm:py-2.5 rounded-full border border-white/45 text-white"
               >
                 <Projector className="size-3.5 sm:size-4 stroke-[1.6] transition-transform duration-200 group-hover:scale-110" />
-                <span className="font-medium">VIEW SHOWREEL</span>
+                <span>VIEW SHOWREEL</span>
               </motion.span>
             </button>
           </div>
