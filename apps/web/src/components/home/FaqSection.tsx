@@ -24,7 +24,7 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
             transition={{ duration: 0.6 }}
             className="flex flex-col justify-center"
           >
-            <h2 className="m-0 font-familjen font-normal text-[40px] leading-[40px] md:text-[72px] md:leading-[72px] tracking-[-4px] text-[#424347]">
+            <h2 className="m-0 font-familjen font-normal text-[40px] leading-[40px] md:text-[72px] md:leading-[72px] tracking-[-2px] text-[#424347]">
               Got Questions?
               <br />
               We&apos;ve Got Answers.
@@ -78,7 +78,7 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
                         transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
                         className="overflow-hidden"
                       >
-                        <p className="pb-4 sm:pb-5 font-familjen font-normal text-[20px] leading-[32px] md:text-[28px] md:leading-[32px] tracking-[-1px] text-[#555558]">
+                        <p className="pb-4 sm:pb-5 font-familjen font-normal text-[20px] leading-[22px] md:text-[28px] md:leading-[32px] text-[#555558]">
                           {answer}
                         </p>
                       </motion.div>

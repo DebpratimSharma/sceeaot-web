@@ -179,7 +179,7 @@ export function Navbar({
     };
   }, [isMenuOpen]);
 
-  // Smooth scroll handler for anchor links
+  // Smooth scroll handler for anchor links (falls back to home route from subpages)
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
     closeMenu();
     if (href.startsWith("#")) {
@@ -187,6 +187,9 @@ export function Navbar({
       if (target) {
         e.preventDefault();
         target.scrollIntoView({ behavior: "smooth" });
+      } else {
+        e.preventDefault();
+        window.location.assign(`/${href}`);
       }
     }
   };
@@ -306,8 +309,8 @@ export function Navbar({
                 <div className="flex flex-col w-full gap-2.5 sm:gap-3 group/links">
                   {[
                     { href: "#about", label: "About Us" },
-                    { href: "#events", label: "Events" },
-                    { href: "#team", label: "The Team" },
+                    { href: "/events", label: "Events" },
+                    { href: "/team", label: "The Team" },
                   ].map((item) => (
                     <a
                       key={item.href}
