@@ -88,7 +88,7 @@ export function Footer() {
                 className="block h-8 w-auto md:h-9"
               />
             </Link>
-            <p className="mt-4 max-w-[380px] font-inter text-[15px] leading-[1.45] tracking-[-0.01em] text-white/40 sm:text-[16px]">
+            <p className="mt-4 max-w-[380px] font-familjen text-[15px] leading-[1.45] tracking-[-0.01em] text-white/40 sm:text-[16px]">
               IEI Students&apos; Chapter of Electrical Engineering,
               <br />
               Academy of Technology
@@ -96,7 +96,7 @@ export function Footer() {
           </div>
 
           {/* Right: Quick Links, Get In Touch & Social */}
-          <div className="flex flex-col gap-10 sm:flex-row sm:gap-16 lg:gap-24">
+          <div className="flex flex-col gap-10 font-inter sm:flex-row sm:gap-16 lg:gap-24">
             {/* Quick Links */}
             <div className="flex flex-col">
               <span className="mb-3 font-inter text-[11px] font-normal uppercase tracking-[0.06em] text-white/40">
@@ -187,7 +187,7 @@ export function Footer() {
               lengthAdjust="spacingAndGlyphs"
               fill="#FFFFFF"
               style={{
-                fontFamily: "var(--font-inter), Inter, sans-serif",
+                fontFamily: 'var(--font-familjen), "Familjen Grotesk", sans-serif',
                 fontSize: "250px",
                 fontWeight: 400,
                 letterSpacing: "-0.04em",
