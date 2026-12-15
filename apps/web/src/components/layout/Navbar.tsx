@@ -24,11 +24,13 @@ export function Navbar({
   const [internalMuted, setInternalMuted] = useState(false);
   const [isLightHeader, setIsLightHeader] = useState(false);
   const [isDarkOverride, setIsDarkOverride] = useState(false);
+  const [isFooterVisible, setIsFooterVisible] = useState(false);
 
   const isMenuOpen = controlledMenuOpen !== undefined ? controlledMenuOpen : internalMenuOpen;
   const isMuted = controlledMuted !== undefined ? controlledMuted : internalMuted;
   const effectiveIsLight = isLightHeader && !isDarkOverride;
   const useLightControls = effectiveIsLight || isMenuOpen;
+  const hideNavbar = isFooterVisible && !isMenuOpen;
 
   const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -77,6 +79,23 @@ export function Navbar({
 
   useEffect(() => {
     setIsLightHeader(window.scrollY > 140);
+  }, []);
+
+  // Slide navbar up and hide when the footer enters the viewport
+  useEffect(() => {
+    const footerEl =
+      document.getElementById("site-footer") ?? document.querySelector("footer");
+    if (!footerEl) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsFooterVisible(entry.isIntersecting);
+      },
+      { threshold: 0.1 }
+    );
+
+    observer.observe(footerEl);
+    return () => observer.disconnect();
   }, []);
 
   const handleToggleMenu = () => {
@@ -197,7 +216,9 @@ export function Navbar({
   return (
     <header
       ref={headerRef}
-      className={`fixed top-0 left-0 right-0 z-50 pointer-events-none px-7 pt-7 pb-4 md:px-12 md:pt-8 lg:px-16 max-[700px]:p-[18px] ${className}`}
+      className={`fixed top-0 left-0 right-0 z-50 pointer-events-none px-7 pt-7 pb-4 md:px-12 md:pt-8 lg:px-16 max-[700px]:p-[18px] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+        hideNavbar ? "-translate-y-full opacity-0" : "translate-y-0 opacity-100"
+      } ${className}`}
     >
       <div className="relative flex items-center justify-between w-full">
         {/* Brand Logo - vanishes as hero elements fade out */}
@@ -220,7 +241,11 @@ export function Navbar({
         </motion.a>
 
         {/* Permanent Action Controls (elevated above sidebar so they morph smoothly in place) */}
-        <div className="relative z-[80] flex items-center gap-2.5 pointer-events-auto">
+        <div
+          className={`relative z-[80] flex items-center gap-2.5 ${
+            hideNavbar ? "pointer-events-none" : "pointer-events-auto"
+          }`}
+        >
           {/* Sound Toggle (Circular Icon Button) */}
           <button
             type="button"

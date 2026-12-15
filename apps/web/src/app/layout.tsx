@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import { Inter, Familjen_Grotesk, Martian_Mono } from "next/font/google";
 import "./globals.css";
 import { SmoothScroll } from "@/components/providers/SmoothScroll";
+import { BackgroundMusic } from "@/components/providers/BackgroundMusic";
 import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -42,8 +44,10 @@ export default function RootLayout({
     >
       <body className={`${familjenGrotesk.className} bg-background font-familjen text-[#424347]`}>
         <SmoothScroll>
+          <BackgroundMusic />
           <Navbar />
           {children}
+          <Footer />
         </SmoothScroll>
       </body>
     </html>
