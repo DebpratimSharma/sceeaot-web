@@ -67,6 +67,11 @@ interface TeamSlide {
 const CACHE_NAME = "scee-team-images-v1";
 // Duration (in milliseconds) each image stays visible before advancing in the slideshow
 const SLIDE_DURATION_MS = 1200;
+const TEAM_NAMES: Record<string, string> = {
+  "2025-2026": "The Next Chapter",
+  "2024-2025": "Building Momentum",
+  "2023-2024": "The Originals",
+};
 let memoryTeamData: YearTeam[] | null = null;
 let memoryPreloaded = false;
 
@@ -175,6 +180,7 @@ function TeamSlideshowCard({
   if (!slides.length) return null;
 
   const currentSlide = slides[currentIndex];
+  const teamName = TEAM_NAMES[team.year] ?? `Team ${team.year}`;
 
   return (
     <motion.figure
@@ -186,7 +192,7 @@ function TeamSlideshowCard({
       }}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
-      className="group relative m-0 aspect-[.8] w-[min(350px,44vw)] max-[700px]:w-[45vw] overflow-hidden rounded-md bg-[#d7d4d0] shadow-md select-none cursor-pointer will-change-transform"
+      className="group relative m-0 aspect-[.8] w-[min(350px,29vw)] max-[700px]:w-[45vw] overflow-hidden rounded-md bg-[#d7d4d0] select-none cursor-pointer will-change-transform"
     >
       {/* Slideshow image with smooth fade transition */}
       <AnimatePresence mode="popLayout" initial={false}>
@@ -230,26 +236,26 @@ function TeamSlideshowCard({
             }`}
           >
             <div className="overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={currentSlide.name}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.25 }}
-                  className="flex flex-col"
-                >
-                  <span className="text-[14px] sm:text-[21px] font-semibold uppercase tracking-tight text-white leading-tight truncate">
-                    {currentSlide.name}
-                  </span>
-                  <span className="text-[11px] sm:text-[15px] text-white/75 truncate mt-0.5">
+              <div className="flex flex-col">
+                <span className="text-[14px] sm:text-[21px] font-semibold uppercase tracking-tight text-white leading-tight truncate">
+                  {teamName}
+                </span>
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    key={`${currentSlide.role}-${currentSlide.department ?? ""}`}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -4 }}
+                    transition={{ duration: 0.25 }}
+                    className="text-[11px] sm:text-[15px] text-white/75 truncate mt-0.5"
+                  >
                     {currentSlide.role}
                     {currentSlide.department && currentSlide.department !== currentSlide.role && (
                       <span className="text-white/55"> • {currentSlide.department}</span>
                     )}
-                  </span>
-                </motion.div>
-              </AnimatePresence>
+                  </motion.span>
+                </AnimatePresence>
+              </div>
             </div>
           </div>
         </div>
@@ -315,14 +321,42 @@ export function TeamSection() {
           })),
         }));
 
+        if (!resolvedTeams.some((t) => t.year === "2023-2024")) {
+          const ref2023 = data.previousConvenors?.find(
+            (pc) => pc.designation === "2023-2024"
+          );
+          const studentId = ref2023?.studentId ?? "arpan-das";
+          const student = students[studentId];
+          if (student) {
+            resolvedTeams.push({
+              year: "2023-2024",
+              departments: [
+                {
+                  name: "Team Leads",
+                  members: [
+                    {
+                      name: student.name,
+                      designation: "Convener",
+                      imagePath: ref2023?.imagePath ?? student.imagePath,
+                      links: student.links,
+                    },
+                  ],
+                },
+              ],
+            });
+          }
+        }
+
+        const visibleTeams = resolvedTeams.slice(0, 3);
+
         if (!isMounted) return;
-        setTeams(resolvedTeams);
-        memoryTeamData = resolvedTeams;
+        setTeams(visibleTeams);
+        memoryTeamData = visibleTeams;
 
         // Collect first slide per year for fast reveal, and remaining URLs for deferred caching
         const firstSlideUrls: string[] = [];
         const remainingUrls: string[] = [];
-        for (const t of resolvedTeams) {
+        for (const t of visibleTeams) {
           let foundFirst = false;
           if (t.departments) {
             for (const d of t.departments) {
@@ -418,10 +452,10 @@ export function TeamSection() {
       >
         {!isReady ? (
           // Elegant skeleton placeholders while preloading and caching images
-          [0, 1].map((idx) => (
+          [0, 1, 2].map((idx) => (
             <div
               key={idx}
-              className="relative aspect-[.8] w-[min(350px,44vw)] max-[700px]:w-[45vw] overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800 animate-pulse shadow-md flex flex-col justify-end p-3.5"
+              className="relative aspect-[.8] w-[min(350px,29vw)] max-[700px]:w-[45vw] overflow-hidden rounded-md bg-neutral-200 dark:bg-neutral-800 animate-pulse flex flex-col justify-end p-3.5"
             >
               <div className="h-3.5 w-16 rounded bg-neutral-300 dark:bg-neutral-700" />
             </div>
