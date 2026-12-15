@@ -79,10 +79,13 @@ function createClothMaterial() {
         float clothEffect = (ripple1 + ripple2) * abs(curveIntensity) * 2.0;
         float flagWave = 0.0;
 
-        if (isHovered > 0.5) {
+        if (isHovered > 0.001) {
           float dampening = smoothstep(-0.5, 0.5, pos.x);
-          flagWave = sin(pos.x * 3.0 + time * 8.0) * 0.1 * dampening;
-          flagWave += sin(pos.x * 5.0 + time * 12.0) * 0.03 * dampening;
+          flagWave =
+            (sin(pos.x * 3.0 + time * 3.2) * 0.022 +
+              sin(pos.x * 5.0 + time * 4.8) * 0.008) *
+            dampening *
+            isHovered;
         }
 
         pos.z -= curve + clothEffect + flagWave;
@@ -284,6 +287,8 @@ function GalleryScene({
     [visibleCount]
   );
   const meshes = useRef<Array<THREE.Mesh | null>>([]);
+  const hoveredIndexRef = useRef<number | null>(null);
+  const targetScaleRef = useRef(new THREE.Vector3(1, 1, 1));
   const horizontalLimit = Math.max(viewport.width / 2 - 0.48, 0.5);
   const verticalLimit = Math.max(viewport.height / 2 - 0.42, 0.5);
 
@@ -366,11 +371,14 @@ function GalleryScene({
 
   useFrame((state, delta) => {
     const elapsed = state.clock.getElapsedTime();
+    const safeDelta = Math.min(delta, 0.1);
+    const hoverDamp = 1 - Math.exp(-10 * safeDelta);
+    const motionDamp = 1 - Math.exp(-6 * safeDelta);
+
     planesData.current.forEach((plane, index) => {
       const material = materials[index];
       const mesh = meshes.current[index];
       if (!material || !mesh) return;
-      const hovered = (material.uniforms.isHovered.value as number) > 0.5;
       const absorptionStart = index / visibleCount;
       const absorptionDuration = 1 / visibleCount;
       const imageAbsorption = THREE.MathUtils.clamp(
@@ -379,6 +387,16 @@ function GalleryScene({
         1
       );
       const absorptionStarted = imageAbsorption > 0.001;
+      const hovered = hoveredIndexRef.current === index && !absorptionStarted;
+
+      const prevHover = material.uniforms.isHovered.value as number;
+      const hoverProgress = THREE.MathUtils.lerp(
+        prevHover,
+        hovered ? 1 : 0,
+        hoverDamp
+      );
+      material.uniforms.isHovered.value =
+        hoverProgress < 0.001 ? 0 : hoverProgress > 0.999 ? 1 : hoverProgress;
 
       if (hovered) {
         plane.moveStarted += delta;
@@ -491,7 +509,7 @@ function GalleryScene({
         image?.width && image?.height ? image.width / image.height : 1;
       const cardHeight = viewport.width < 6 ? 0.62 : 0.82;
       const cardWidth = Math.min(cardHeight * aspect, viewport.width * 0.24);
-      const hoverScale = hovered ? 1.08 : 1;
+      const hoverScale = 1 + hoverProgress * 0.08;
       const easedAbsorption = THREE.MathUtils.smootherstep(
         imageAbsorption,
         0,
@@ -528,34 +546,34 @@ function GalleryScene({
 
       const layerSpacing = 0.28;
       const baseZ = (index - (visibleCount - 1) / 2) * layerSpacing;
-      const hoveredZ = ((visibleCount - 1) / 2) * layerSpacing + 0.45;
-      mesh.position.set(displayX, displayY, hovered ? hoveredZ : baseZ);
-      mesh.scale.lerp(
-        new THREE.Vector3(
-          cardWidth * hoverScale * absorptionScale,
-          cardHeight * hoverScale * absorptionScale,
-          1
-        ),
-        0.08
+      const isActiveHover = hoverProgress > 0.02 && !absorptionStarted;
+      mesh.renderOrder = isActiveHover ? 100 : index;
+      material.depthTest = !isActiveHover;
+
+      mesh.position.set(displayX, displayY, baseZ + hoverProgress * 0.25);
+      targetScaleRef.current.set(
+        cardWidth * hoverScale * absorptionScale,
+        cardHeight * hoverScale * absorptionScale,
+        1
       );
-      if (!hovered) {
-        mesh.rotation.y = THREE.MathUtils.lerp(
-          mesh.rotation.y,
-          inwardTilt,
-          0.06
-        );
-        mesh.rotation.z = THREE.MathUtils.lerp(
-          mesh.rotation.z,
-          rollTilt,
-          0.06
-        );
-      }
+      mesh.scale.lerp(targetScaleRef.current, hoverDamp);
+      mesh.rotation.y = THREE.MathUtils.lerp(
+        mesh.rotation.y,
+        inwardTilt * (1 - hoverProgress),
+        motionDamp
+      );
+      mesh.rotation.z = THREE.MathUtils.lerp(
+        mesh.rotation.z,
+        rollTilt * (1 - hoverProgress),
+        motionDamp
+      );
       material.uniforms.map.value = activeTexture;
+      const baseOpacity = absorptionStarted ? 1 : opacity;
       material.uniforms.opacity.value =
-        (absorptionStarted ? 1 : opacity) * absorptionOpacity;
+        THREE.MathUtils.lerp(baseOpacity, 1, hoverProgress) * absorptionOpacity;
       material.uniforms.blurAmount.value = 0;
-      if (!hovered) material.uniforms.time.value = elapsed;
-      material.uniforms.scrollForce.value = hovered ? 0.45 : 0;
+      material.uniforms.time.value = elapsed;
+      material.uniforms.scrollForce.value = hoverProgress * 0.22;
     });
   });
 
@@ -569,17 +587,17 @@ function GalleryScene({
           }}
           renderOrder={index}
           material={materials[index]}
-          onPointerEnter={() => {
-            materials[index].uniforms.isHovered.value = 1;
-            const mesh = meshes.current[index];
-            if (mesh) mesh.renderOrder = 100;
+          onPointerEnter={(event) => {
+            event.stopPropagation();
+            hoveredIndexRef.current = index;
             gl.domElement.style.cursor = "grab";
           }}
-          onPointerLeave={() => {
-            materials[index].uniforms.isHovered.value = 0;
-            const mesh = meshes.current[index];
-            if (mesh) mesh.renderOrder = index;
-            gl.domElement.style.cursor = "";
+          onPointerLeave={(event) => {
+            event.stopPropagation();
+            if (hoveredIndexRef.current === index) {
+              hoveredIndexRef.current = null;
+              gl.domElement.style.cursor = "";
+            }
           }}
         >
           <planeGeometry args={[1, 1, 32, 32]} />

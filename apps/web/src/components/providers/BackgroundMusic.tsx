@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+const AUDIO_SRC = "/audio/bg-music.mp3";
+const TIME_STORAGE_KEY = "scee-bg-music-time";
 const TARGET_VOLUME = 0.35;
 const FADE_IN_MS = 800;
 const FADE_OUT_MS = 500;
@@ -21,11 +23,46 @@ export function BackgroundMusic() {
     }
     isMutedRef.current = initialMuted;
 
-    const audio = new Audio("/audio/bg-music.mp3");
+    let savedTime = 0;
+    try {
+      const rawTime = sessionStorage.getItem(TIME_STORAGE_KEY);
+      const parsed = rawTime ? Number.parseFloat(rawTime) : 0;
+      if (Number.isFinite(parsed) && parsed > 0) {
+        savedTime = parsed;
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
+    let hasRestoredTime = false;
+    const restoreSavedTime = () => {
+      if (hasRestoredTime || savedTime <= 0) return;
+      if (audio.readyState >= 1) {
+        hasRestoredTime = true;
+        const maxTime = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : savedTime;
+        audio.currentTime = savedTime >= maxTime ? savedTime % maxTime : savedTime;
+      }
+    };
+
+    const persistCurrentTime = () => {
+      if (audio.currentTime <= 0) return;
+      try {
+        sessionStorage.setItem(TIME_STORAGE_KEY, String(audio.currentTime));
+      } catch {
+        // Ignore storage access errors
+      }
+    };
+
+    const audio = new Audio();
     audio.loop = true;
-    audio.preload = "auto";
+    audio.preload = initialMuted ? "none" : "auto";
     audio.volume = 0;
     audio.muted = initialMuted;
+    audio.addEventListener("loadedmetadata", restoreSavedTime);
+    audio.addEventListener("timeupdate", persistCurrentTime);
+    if (!initialMuted) {
+      audio.src = AUDIO_SRC;
+    }
     audioRef.current = audio;
 
     const cancelFade = () => {
@@ -60,6 +97,11 @@ export function BackgroundMusic() {
 
     const startAndFadeIn = () => {
       if (isMutedRef.current) return;
+      if (!audio.src) {
+        audio.preload = "auto";
+        audio.src = AUDIO_SRC;
+      }
+      restoreSavedTime();
       audio.muted = false;
       audio
         .play()
@@ -91,9 +133,11 @@ export function BackgroundMusic() {
       isMutedRef.current = nextMuted;
 
       if (nextMuted) {
+        persistCurrentTime();
         fadeVolume(0, FADE_OUT_MS, () => {
           audio.pause();
           audio.muted = true;
+          persistCurrentTime();
         });
       } else {
         startAndFadeIn();
@@ -101,13 +145,18 @@ export function BackgroundMusic() {
     };
 
     window.addEventListener("site-mute-change", handleMuteChange);
+    window.addEventListener("pagehide", persistCurrentTime);
 
     return () => {
       cancelFade();
+      persistCurrentTime();
       window.removeEventListener("pointerdown", handleFirstInteraction);
       window.removeEventListener("keydown", handleFirstInteraction);
       window.removeEventListener("touchstart", handleFirstInteraction);
       window.removeEventListener("site-mute-change", handleMuteChange);
+      window.removeEventListener("pagehide", persistCurrentTime);
+      audio.removeEventListener("loadedmetadata", restoreSavedTime);
+      audio.removeEventListener("timeupdate", persistCurrentTime);
       audio.pause();
       audio.src = "";
       audioRef.current = null;
