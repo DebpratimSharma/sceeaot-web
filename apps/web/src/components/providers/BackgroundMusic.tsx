@@ -13,10 +13,19 @@ export function BackgroundMusic() {
   const hasStartedRef = useRef(false);
 
   useEffect(() => {
+    let initialMuted = false;
+    try {
+      initialMuted = localStorage.getItem("scee-site-muted") === "true";
+    } catch {
+      // Ignore storage access errors
+    }
+    isMutedRef.current = initialMuted;
+
     const audio = new Audio("/audio/bg-music.mp3");
     audio.loop = true;
     audio.preload = "auto";
     audio.volume = 0;
+    audio.muted = initialMuted;
     audioRef.current = audio;
 
     const cancelFade = () => {

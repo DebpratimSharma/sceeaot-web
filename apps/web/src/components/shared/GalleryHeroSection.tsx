@@ -186,26 +186,7 @@ export function GalleryHeroSection({
           className="relative z-20 h-full w-full overflow-hidden"
         />
 
-        {/* Subtle Bottom Scroll / Skip Controls */}
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-7 z-30 flex items-center justify-between px-7 md:px-12 lg:px-16 transition-opacity duration-300"
-          style={{ opacity: Math.max(0, 1 - absorptionProgress * 3) }}
-        >
-          <div className="flex items-center gap-2 font-martian text-[11px] uppercase tracking-[0.16em] text-white/55">
-            <span>Scroll to explore</span>
-            <ArrowDown className="size-3.5 animate-bounce" />
-          </div>
-
-          {nextSectionId && (
-            <button
-              type="button"
-              onClick={handleScrollToContent}
-              className="pointer-events-auto rounded-full border border-white/20 bg-white/5 px-4 py-1.5 font-martian text-[11px] uppercase tracking-[0.16em] text-white/80 backdrop-blur-md transition-colors hover:border-white/45 hover:bg-white/10 cursor-pointer"
-            >
-              Skip
-            </button>
-          )}
-        </div>
+        
       </div>
     </section>
   );

@@ -65,16 +65,34 @@ export function Navbar({
     return () => window.removeEventListener("showreel-toggle", handleShowreel);
   }, []);
 
-  // Listen for global mute state changes from other components (like EventsSection)
+  // Hydrate persisted mute state & listen for global mute state changes
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("scee-site-muted");
+      if (saved === "true") {
+        setInternalMuted(true);
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+
     const handleMuteChange = (e: Event) => {
       const custom = e as CustomEvent<{ muted: boolean }>;
       if (custom.detail && typeof custom.detail.muted === "boolean") {
         setInternalMuted(custom.detail.muted);
       }
     };
+    const handleStorage = (e: StorageEvent) => {
+      if (e.key === "scee-site-muted" && e.newValue !== null) {
+        setInternalMuted(e.newValue === "true");
+      }
+    };
     window.addEventListener("site-mute-change", handleMuteChange);
-    return () => window.removeEventListener("site-mute-change", handleMuteChange);
+    window.addEventListener("storage", handleStorage);
+    return () => {
+      window.removeEventListener("site-mute-change", handleMuteChange);
+      window.removeEventListener("storage", handleStorage);
+    };
   }, []);
 
   useEffect(() => {
@@ -112,6 +130,11 @@ export function Navbar({
       onMuteToggle();
     } else {
       setInternalMuted(nextMuted);
+    }
+    try {
+      localStorage.setItem("scee-site-muted", String(nextMuted));
+    } catch {
+      // Ignore storage access errors
     }
     window.dispatchEvent(
       new CustomEvent("site-mute-change", {
