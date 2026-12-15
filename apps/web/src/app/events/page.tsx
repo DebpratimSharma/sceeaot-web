@@ -119,7 +119,7 @@ function FullscreenEventSection({
   return (
     <article
       style={{ zIndex: index + 1 }}
-      className="relative lg:sticky lg:top-0 min-h-[100dvh] lg:h-[100dvh] w-full bg-[#f0efed] border-t border-[var(--line)] overflow-x-clip"
+      className="relative lg:sticky lg:top-0 min-h-screen lg:h-screen w-full bg-[#f0efed] border-t border-[var(--line)] overflow-x-clip lg:will-change-transform"
     >
       {/* Center vertical divider on desktop */}
       <div
@@ -131,7 +131,7 @@ function FullscreenEventSection({
       {index > 0 && (
         <div
           aria-hidden="true"
-          className="pointer-events-none hidden lg:flex absolute top-0 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center mix-blend-difference text-[#b0afad] select-none"
+          className="pointer-events-none hidden lg:flex absolute top-0 left-1/2 z-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center text-[#666668] select-none"
         >
           <motion.span
             className="inline-flex items-center justify-center will-change-transform"
@@ -153,7 +153,7 @@ function FullscreenEventSection({
         </div>
       )}
 
-      <div className="grid h-full min-h-[100dvh] w-full grid-cols-1 lg:grid-cols-2">
+      <div className="grid h-full min-h-screen w-full grid-cols-1 lg:grid-cols-2">
         {/* Left Column: Event Poster / Image */}
         <div
           className={`flex items-center justify-center px-6 pt-24 pb-8 sm:px-10 md:px-14 lg:py-16 xl:px-20 ${
@@ -165,7 +165,8 @@ function FullscreenEventSection({
               <img
                 src={event.imageSrc}
                 alt={event.title}
-                loading="lazy"
+                loading="eager"
+                decoding="async"
                 className="size-full object-cover"
               />
             )}
@@ -306,6 +307,7 @@ export default function EventsPage() {
       lenis.scrollTo(targetY, {
         duration: SNAP_DURATION,
         lock: true,
+        force: true,
         easing: easeOutQuart,
         onComplete: finishSnap,
       });

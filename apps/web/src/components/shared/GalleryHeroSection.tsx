@@ -30,6 +30,7 @@ export function GalleryHeroSection({
   const [isOffscreen, setIsOffscreen] = useState(false);
   const displayedProgressRef = useRef(0);
   const targetProgressRef = useRef(0);
+  const lastShowreelActiveRef = useRef<boolean | null>(null);
 
   useEffect(() => {
     let isMounted = true;
@@ -108,15 +109,18 @@ export function GalleryHeroSection({
       }
 
       const rect = scene.getBoundingClientRect();
-      setIsOffscreen((prev) => {
-        const next = rect.bottom <= 0;
-        return prev === next ? prev : next;
-      });
-      window.dispatchEvent(
-        new CustomEvent("showreel-toggle", {
-          detail: { active: rect.bottom > 96 },
-        })
-      );
+      const nextOffscreen = rect.bottom <= 0;
+      setIsOffscreen((prev) => (prev === nextOffscreen ? prev : nextOffscreen));
+
+      const nextShowreelActive = rect.bottom > 96;
+      if (lastShowreelActiveRef.current !== nextShowreelActive) {
+        lastShowreelActiveRef.current = nextShowreelActive;
+        window.dispatchEvent(
+          new CustomEvent("showreel-toggle", {
+            detail: { active: nextShowreelActive },
+          })
+        );
+      }
     };
 
     const handleScroll = () => {
