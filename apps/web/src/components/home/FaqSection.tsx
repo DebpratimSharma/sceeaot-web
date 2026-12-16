@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { faqs, type FaqItem } from "./content";
 
 interface FaqSectionProps {
@@ -11,18 +11,18 @@ interface FaqSectionProps {
 export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
   return (
     <section
-      className="relative flex h-[100svh] w-full items-center justify-center py-10 sm:py-12 md:py-16 lg:py-20 overflow-hidden"
+      className="relative flex min-h-[100svh] w-full items-start justify-center py-20 sm:py-24 md:py-28 lg:py-32"
       id="faq"
     >
-      <div className="w-full max-h-full overflow-y-auto overflow-x-hidden px-6 sm:px-10 md:px-14 lg:px-20 xl:px-28 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[44fr_56fr] gap-12 lg:gap-16 xl:gap-24 items-center">
+      <div className="w-full px-6 sm:px-10 md:px-14 lg:px-20 xl:px-28">
+        <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.15fr] xl:grid-cols-[44fr_56fr] gap-12 lg:gap-16 xl:gap-24 items-start">
           {/* Left Column: Heading & Subtitle */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-80px" }}
             transition={{ duration: 0.6 }}
-            className="flex flex-col justify-center"
+            className="flex flex-col justify-center lg:sticky lg:top-28"
           >
             <h2 className="m-0 font-familjen font-normal text-[40px] leading-[40px] md:text-[72px] md:leading-[72px] tracking-[-2px] text-[#424347]">
               Got Questions?
@@ -69,21 +69,19 @@ export function FaqSection({ openFaq, onToggle }: FaqSectionProps) {
                     </span>
                   </button>
 
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ height: 0, opacity: 0 }}
-                        animate={{ height: "auto", opacity: 1 }}
-                        exit={{ height: 0, opacity: 0 }}
-                        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
-                        className="overflow-hidden"
-                      >
-                        <p className="pb-4 sm:pb-5 font-familjen font-normal text-[20px] leading-[22px] md:text-[28px] md:leading-[32px] text-[#555558]">
-                          {answer}
-                        </p>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
+                  <div
+                    className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+                      isOpen
+                        ? "grid-rows-[1fr] opacity-100"
+                        : "grid-rows-[0fr] opacity-0"
+                    }`}
+                  >
+                    <div className="overflow-hidden">
+                      <p className="pb-4 sm:pb-5 font-familjen font-normal text-[20px] leading-[22px] md:text-[28px] md:leading-[32px] text-[#555558]">
+                        {answer}
+                      </p>
+                    </div>
+                  </div>
                 </motion.div>
               );
             })}
